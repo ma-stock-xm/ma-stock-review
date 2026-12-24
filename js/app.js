@@ -15,9 +15,12 @@
   var fmt = function (n, d) { return n == null ? '—' : Number(n).toFixed(d == null ? 2 : d); };
   var pct = function (n) { return (n == null ? '—' : (n >= 0 ? '+' : '') + fmt(n, 2) + '%'); };
   var cls = function (n) { return n == null ? 'flat' : (n >= 0 ? 'up' : 'down'); };
-  // 同花顺官方跳转协议 jumpFenshi(stockcode, marketid)：webid 2205=分时页。
-  // marketid 33=沪深A股，16=沪市指数(1A0001/1B0688)，32=深市指数(399001/399006)。
-  // 指数必须用同花顺指数代码，不能把 1A0001 简化成 000001（那是平安银行）。
+  // 同花顺官方移动端库 mobileweb-lib 的 jumpFenshi(stockcode, marketid) 实现：
+  //   client://client.html?action=ymtz^stockcode=<code>^marketid=<market>^webid=2205
+  // 即参数用 ^ 分隔、webid 2205 = 分时页（2216 = K线页）。
+  // 市场号：16=沪市指数(1A0001/1B0688)，32=深市指数(399001/399006)，
+  //         17=沪市A股，33=深市A股，151=北交所。指数必须用同花顺指数代码，
+  //         不能把 1A0001 简化成 000001（那是平安银行）。
   function thsTarget(code) {
     var c = String(code == null ? '' : code).trim().toUpperCase();
     if (/^1[AB]\d{4}$/.test(c)) {
@@ -27,30 +30,56 @@
       return { code: c, market: '32', web: 'https://stockpage.10jqka.com.cn/' + c + '/' };
     }
     c = c.replace(/\D/g, '').slice(-6);
-    return { code: c, market: '33', web: 'https://stockpage.10jqka.com.cn/' + c + '/' };
+    var m = /^6\d{5}$/.test(c) ? '17' : (/^(4|8|92)/.test(c) ? '151' : '33');
+    return { code: c, market: m, web: 'https://stockpage.10jqka.com.cn/' + c + '/' };
   }
   // ---------- 同花顺 App 唤起：手机 / iPad 点击直达对应分时走势图 ----------
-  // 全部平台统一用官方 amihexin:// 带参数 scheme（backWash open("3") 同款），
-  // 不再经过 sjcg.html Universal Link：该页面 JS 会跳无参数 amihexin:// 导致丢失分时参数。
-  var THS_MOBILE = /iPhone|iPad|iPod|Android|HarmonyOS/i.test(navigator.userAgent);
-  function thsAppUrl(t) {
-    return 'amihexin://webid=2205&stockcode=' + t.code + '&marketid=' + t.market;
+  // 官方外部唤起（backWash 回流机制）格式为 amihexin://url=<urlencoded client 协议>：
+  // backWash_v5.1.js 中 open() 把 http_build_query({url:'client.html?...^...'}) 拼到
+  // scheme 后，并通过应用宝 android_scheme/ios_scheme 传给 App，App 取出 url 参数
+  // 按 client 协议执行。旧版 amihexin://webid=2205&stockcode=... 不在官方协议里，
+  // 只会被 App 当成无参数 scheme 打开首页。
+  function thsClientProto(t) {
+    return 'client.html?action=ymtz^stockcode=' + t.code + '^marketid=' + t.market + '^webid=2205';
   }
-  // 手机 / iPad：站内所有链接的 href 本身就是同花顺 App 分时图协议，不再产生任何网页版跳转；
+  function thsAppUrl(t) {
+    return 'amihexin://url=' + encodeURIComponent(thsClientProto(t));
+  }
+  var THS_MOBILE = /iPhone|iPad|iPod|Android|HarmonyOS/i.test(navigator.userAgent);
+  var THS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  // 手机 / iPad：站内所有链接的 href 本身就是同花顺 App 分时图协议，不产生网页版行情跳转；
   // 电脑端：保留同花顺网页版走势图作为兜底（用户确认口径）。
   var thsq = function (code) {
     var t = thsTarget(code);
     return THS_MOBILE ? thsAppUrl(t) : t.web;
   };
+  // 只读诊断接口，便于手机环境实测核对每个标的最终构造的协议串
+  window.__THS_JUMP__ = { target: thsTarget, proto: thsClientProto, appUrl: thsAppUrl };
   document.addEventListener('click', function (ev) {
     if (!THS_MOBILE || ev.defaultPrevented || ev.metaKey || ev.ctrlKey) return;
     var node = ev.target;
     var a = node && node.closest ? node.closest('a[href^="amihexin://"]') : null;
     if (!a) return;
     var href = a.getAttribute('href') || '';
-    // 只唤起同花顺 App；不做网页版回退，也不打开空白标签页
     ev.preventDefault();
-    try { window.location.href = href; } catch (err) { /* 忽略 */ }
+    var proto = '';
+    var m = href.match(/^amihexin:\/\/url=(.+)$/);
+    if (m) { try { proto = decodeURIComponent(m[1]); } catch (err) { proto = m[1]; } }
+    if (!proto) { try { window.location.href = href; } catch (err) { /* 忽略 */ } return; }
+    // 依次尝试官方 App 协议，全部只指向同花顺 App（不打开网页版分时图）：
+    // 1) 官方回流 scheme  2) 官方 jumpFenshi 原生协议  3) iOS 官方 Universal Link
+    var candidates = [href, 'client://' + proto];
+    if (THS_IOS) {
+      candidates.push('https://backwash.10jqka.com.cn/universalLink/sjcg.html?url=' + encodeURIComponent(proto));
+    }
+    window.__THS_JUMP__.lastCandidates = candidates;
+    var i = 0;
+    function tryNext() {
+      if (document.hidden || i >= candidates.length) return;
+      try { window.location.href = candidates[i++]; } catch (err) { /* 忽略 */ }
+      if (i < candidates.length) setTimeout(tryNext, 1100);
+    }
+    tryNext();
   }, true);
 
   // ---------- 顶部信息 ----------

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """本地验证：板块顺序 / 四宫格 / 资金榜 / ETF列 / 分层选股定制列 / 新指标 / 前后对比 / 手机端"""
 import sys, re
+from urllib.parse import unquote
 from playwright.sync_api import sync_playwright
 
 URL = "http://127.0.0.1:8899/index.html"
@@ -184,6 +185,33 @@ with sync_playwright() as p:
     check("窄屏横滑提示可见", hint.count() == 1 and hint.first.is_visible())
     scrollable = page.evaluate("""() => {const e=document.getElementById('pickerTableScroll');return {sw:e.scrollWidth,cw:e.clientWidth};}""")
     check("表格支持横向滑动查看全部列", scrollable["sw"] > scrollable["cw"], str(scrollable))
+
+    # 13. 手机 UA：同花顺 App 官方 jumpFenshi 分时协议（不允许再出现臆测的 & 分隔格式）
+    MUA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+    mctx = browser.new_context(user_agent=MUA, viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    mp = mctx.new_page()
+    merr = []
+    mp.on("pageerror", lambda e: merr.append(str(e)))
+    mp.goto(URL, wait_until="networkidle")
+    mp.wait_for_timeout(700)
+    ihrefs = mp.evaluate("() => [...document.querySelectorAll('#indexGrid .index-card')].map(a=>a.getAttribute('href'))")
+    iproto = [unquote(h.split('amihexin://url=', 1)[1]) if 'amihexin://url=' in h else '' for h in ihrefs]
+    check("手机端指数卡全部为官方回流 scheme", len(ihrefs) == 4 and all(h.startswith('amihexin://url=') for h in ihrefs), str(ihrefs[:2]))
+    check("手机端协议均为 ymtz 分时页 webid=2205", all(p.startswith('client.html?action=ymtz^') and '^webid=2205' in p for p in iproto), str(iproto[:1]))
+    check("手机端无旧 & 分隔格式", all('&stockcode=' not in h and 'webid=2205&' not in h for h in ihrefs))
+    check("上证指数直达 App 分时", any('^stockcode=1A0001^marketid=16^webid=2205' in p for p in iproto), str(iproto[:1]))
+    check("科创50直达 App 分时", any('^stockcode=1B0688^marketid=16^webid=2205' in p for p in iproto))
+    check("深证成指直达 App 分时", any('^stockcode=399001^marketid=32^webid=2205' in p for p in iproto))
+    check("创业板指直达 App 分时", any('^stockcode=399006^marketid=32^webid=2205' in p for p in iproto))
+    check("手机端无网页版行情链接", mp.evaluate("() => document.querySelectorAll('a[href*=\"stockpage.10jqka.com.cn\"]').length") == 0)
+    check("诊断接口可核对沪市个股市场号", mp.evaluate("() => decodeURIComponent(window.__THS_JUMP__.appUrl(window.__THS_JUMP__.target('600519')).slice(14))") .endswith('^stockcode=600519^marketid=17^webid=2205'))
+    mp.evaluate("() => document.querySelectorAll('#indexGrid .index-card')[0].click()")
+    cand = mp.evaluate("() => window.__THS_JUMP__.lastCandidates || []")
+    check("点击上证依次尝试 3 条官方 App 协议", len(cand) == 3 and '^stockcode=1A0001^marketid=16^webid=2205' in unquote(cand[0])
+          and cand[1].startswith('client://client.html?action=ymtz') and '^stockcode=1A0001' in cand[1]
+          and cand[2].startswith('https://backwash.10jqka.com.cn/universalLink/sjcg.html?url='), str(cand)[:300])
+    check("手机端点击无JS错误", len(merr) == 0, "; ".join(merr[:3]))
+    mctx.close()
 
     check("无JS错误", len(errors) == 0, "; ".join(errors[:5]))
     browser.close()

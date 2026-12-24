@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """线上验证：固定 GitHub Pages 看板的动态一致性断言（不硬编码具体交易日数字）。"""
 import sys, re
+from urllib.parse import unquote
 from playwright.sync_api import sync_playwright
 
 URL = "https://ma-stock-xm.github.io/ma-stock-review/"
@@ -128,6 +129,33 @@ with sync_playwright() as p:
     check("线上表格可横滑看全列", sc["sw"] > sc["cw"], str(sc))
     check("线上板块标签含前后对比徽标", page.locator("#tabs .tab-diff.del").count() >= 1)
     check("线上合规核查说明可见", "合规核查" in page.locator("#diffBar").inner_text())
+
+    # 手机 UA：官方 jumpFenshi 分时协议直达同花顺 App
+    MUA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+    mctx = browser.new_context(user_agent=MUA, viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    mp = mctx.new_page()
+    merr = []
+    mp.on("pageerror", lambda e: merr.append(str(e)))
+    mp.goto(URL, wait_until="networkidle", timeout=60000)
+    mp.wait_for_timeout(900)
+    ihrefs = mp.evaluate("() => [...document.querySelectorAll('#indexGrid .index-card')].map(a=>a.getAttribute('href'))")
+    iproto = [unquote(h.split('amihexin://url=', 1)[1]) if 'amihexin://url=' in h else '' for h in ihrefs]
+    check("线上手机端指数卡全部为官方回流 scheme", len(ihrefs) == 4 and all(h.startswith('amihexin://url=') for h in ihrefs), str(ihrefs[:1]))
+    check("线上手机端协议均为 ymtz 分时页 webid=2205", all(p.startswith('client.html?action=ymtz^') and '^webid=2205' in p for p in iproto))
+    check("线上无旧 & 分隔格式", all('&stockcode=' not in h for h in ihrefs))
+    check("线上上证指数直达 App 分时", any('^stockcode=1A0001^marketid=16^webid=2205' in p for p in iproto), str(iproto[:1]))
+    check("线上科创50直达 App 分时", any('^stockcode=1B0688^marketid=16^webid=2205' in p for p in iproto))
+    check("线上深证成指直达 App 分时", any('^stockcode=399001^marketid=32^webid=2205' in p for p in iproto))
+    check("线上创业板指直达 App 分时", any('^stockcode=399006^marketid=32^webid=2205' in p for p in iproto))
+    check("线上手机端无网页版行情链接", mp.evaluate("() => document.querySelectorAll('a[href*=\"stockpage.10jqka.com.cn\"]').length") == 0)
+    nm = mp.evaluate("""() => {document.querySelectorAll('#tabs .tab')[1].click(); return [...document.querySelectorAll('#tableBody .stock-name-link')].slice(0,3).map(a=>a.getAttribute('href'));}""")
+    check("线上分层选股名称均为 App 分时协议", len(nm) == 3 and all(h.startswith('amihexin://url=') and '^webid=2205' in unquote(h.split('amihexin://url=',1)[1]) for h in nm), str(nm[:1]))
+    mp.evaluate("() => document.querySelectorAll('#indexGrid .index-card')[0].click()")
+    cand = mp.evaluate("() => window.__THS_JUMP__.lastCandidates || []")
+    check("线上点击上证依次尝试 3 条官方 App 协议", len(cand) == 3 and '^stockcode=1A0001^marketid=16^webid=2205' in unquote(cand[0])
+          and cand[1].startswith('client://client.html?action=ymtz') and cand[2].startswith('https://backwash.10jqka.com.cn/universalLink/sjcg.html?url='), str(cand)[:300])
+    check("线上手机端点击无JS错误", len(merr) == 0, "; ".join(merr[:3]))
+    mctx.close()
 
     check("无JS错误", len(errors) == 0, "; ".join(errors[:5]))
     browser.close()
