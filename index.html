@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1f2d3d">
+<meta name="description" content="5日线/20日线核心体系 · 每日选股与收盘复盘 · 同花顺 iFinD 数据">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="均线择时">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>均线择时 · 每日选股与复盘系统 | 同花顺 iFinD 数据</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<link rel="stylesheet" href="css/style.css?v=8">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">MA</div>
+      <div class="brand-text">
+        <h1>均线择时 · 每日选股与复盘</h1>
+        <p>5日线 / 20日线核心体系 · 收盘复盘 · 只做右侧交易</p>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <div class="source-badge"><span class="dot"></span>同花顺 iFinD</div>
+      <div class="date-badge">交易日 <strong id="tradeDate">--</strong></div>
+    </div>
+  </div>
+</header>
+
+<div class="core-ribbon">
+  <div class="wrap core-ribbon-inner">
+    <span class="core-tag">核心铁律</span>
+    <span class="core-text" id="coreRule">绝对不向跌破20日均线的个股、ETF加仓</span>
+    <span class="core-arrow">顺势持仓 · 逆势减仓</span>
+  </div>
+</div>
+
+<div class="freshness-bar" id="freshnessBar"></div>
+
+<main class="wrap">
+
+  <!-- 大盘风控（紧凑） -->
+  <section class="section compact-market" id="marketSection">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">大盘风控仪表盘</h2>
+        <p class="section-sub">上证 / 深证 / 创业 / 科创 四大核心指数 · 点击卡片直达同花顺走势图</p>
+      </div>
+      <div class="stance-pill" id="stancePill">--</div>
+    </div>
+    <div class="index-grid" id="indexGrid"></div>
+    <div class="advice-box" id="adviceBox"></div>
+  </section>
+
+  <!-- 资金净流入板块榜（替代原今日操作速览） -->
+  <section class="section sector-flow" id="sectorFlowSection">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">当日资金净流入 TOP5 板块</h2>
+        <p class="section-sub">同花顺二级行业板块按「净额」降序 TOP5（仅行业板块，不含概念板块）· 每板块净额前3个股 · 同花顺数据中心 + iFinD 收盘核对</p>
+      </div>
+      <span class="rc-auto" id="sectorFlowDate">--</span>
+    </div>
+    <div class="sector-flow-grid" id="sectorFlowGrid"></div>
+    <div class="sector-flow-note" id="sectorFlowNote"></div>
+  </section>
+
+  <!-- 高关注度ETF一览 -->
+  <section class="section" id="etfSection">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">高关注度ETF一览</h2>
+        <p class="section-sub">沪深300 / 中证1000 / 创业板 / 科创50 · 距MA5 / 5日线信号 / 距MA20 · 点击名称看走势</p>
+      </div>
+      <div class="idx-stat" id="etfStat"></div>
+    </div>
+    <div class="indices-panel">
+      <div class="table-scroll">
+        <table class="idx-table">
+          <thead><tr>
+            <th data-key="name">ETF名称</th>
+            <th data-key="price" class="num">现价</th>
+            <th data-key="chg" class="num">涨跌幅</th>
+            <th data-key="gapMa5" class="num">距MA5</th>
+            <th data-key="signalMa5">5日线信号</th>
+            <th data-key="gap" class="num">距MA20</th>
+            <th data-key="signal">20日线信号</th>
+            <th data-key="flow" class="num">净流入资金(亿)</th>
+          </tr></thead>
+          <tbody id="etfBody"></tbody>
+        </table>
+      </div>
+      <div class="etf-note">ETF 信号按其跟踪指数判定：指数收盘价站上 MA5 / MA20 视为多头，跌破则规避；距MA5/距MA20 为指数收盘价相对均线的偏离。净流入资金按对应指数主力净流入代理（亿元），仅供复盘参考。</div>
+    </div>
+  </section>
+
+  <!-- 分层选股 -->
+  <section class="section" id="pickerSection">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">分层选股 · 从稳健到激进</h2>
+        <p class="section-sub">按周期定制复盘列 · 搜索框可查全A股5000+只 · 现价/涨跌幅/均线均由 iFinD 收盘数据核对；表内「资金流入」为 iFinD 主力净流入，与行业榜「净额」口径不同</p>
+      </div>
+      <div class="picker-tools">
+        <label class="toggle-filter"><input type="checkbox" id="onlyAbove"><span>只看多头（站上20日线）</span></label>
+        <div class="search-box"><input type="text" id="searchInput" placeholder="搜索全A股代码 / 名称（5000+只）"></div>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs" role="tablist"></div>
+
+    <div class="panel" id="panel">
+      <div class="panel-head">
+        <div class="panel-head-left">
+          <span class="level-badge" id="levelBadge">--</span>
+          <h3 id="panelName">--</h3>
+          <span class="period-badge" id="panelPeriod">--</span>
+        </div>
+        <div class="panel-head-right">
+          <span class="metric-chip" id="aboveChip">--</span>
+          <span class="count-badge" id="countBadge">-- 只</span>
+        </div>
+      </div>
+      <div class="panel-meta">
+        <div class="meta-row"><span class="meta-label">核心逻辑</span><span id="panelLogic">--</span></div>
+        <div class="meta-row"><span class="meta-label">筛选条件</span><span id="panelCriteria">--</span></div>
+        <div class="meta-row risk"><span class="meta-label">风控规则</span><span id="panelRisk">--</span></div>
+      </div>
+      <div class="diff-bar" id="diffBar"></div>
+      <div class="table-hint"><span class="th-arrow">← 左右滑动 →</span><span>可查看总市值、量能对比、行业、均线形态等全部列</span></div>
+      <div class="table-scroll" id="pickerTableScroll">
+        <table class="stock-table">
+          <thead><tr id="tableHead"></tr></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState" style="display:none">没有符合条件的标的</div>
+      </div>
+      <div class="panel-foot" id="panelAdvice"></div>
+    </div>
+  </section>
+
+  <!-- 每日复盘工作台 -->
+  <section class="section" id="reviewSection">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">每日复盘工作台</h2>
+        <p class="section-sub">收盘后 5 分钟：判环境 → 读大盘复盘 → 看博主观点 · 数据自动汇总</p>
+      </div>
+      <div class="review-actions">
+        <button class="btn btn-primary" id="copyReviewBtn">复制复盘摘要</button>
+      </div>
+    </div>
+
+    <!-- 今日环境判定 -->
+    <div class="review-card review-card-full" id="envCard">
+      <div class="review-card-head"><span class="rc-icon">①</span><h3>今日环境判定</h3><span class="rc-auto">自动</span></div>
+      <div class="env-verdict" id="envVerdict">--</div>
+      <div class="env-metrics" id="envMetrics"></div>
+      <div class="env-note" id="envNote"></div>
+    </div>
+
+    <!-- 高关注博主复盘观点 -->
+    <div class="review-card review-card-full" id="zhReviewCard">
+      <div class="review-card-head">
+        <span class="rc-icon">③</span><h3>高关注博主复盘观点</h3>
+        <span class="rc-auto" id="zhReviewDate">--</span>
+      </div>
+      <div class="zh-consensus" id="zhConsensus"></div>
+      <div class="zh-list" id="zhList"></div>
+      <div class="zh-divergence" id="zhDivergence"></div>
+      <div class="summary-source" id="zhSource"></div>
+    </div>
+  </section>
+
+  <!-- 大盘复盘总结 -->
+  <section class="section" id="summarySection">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">大盘复盘总结</h2>
+        <p class="section-sub">结合当日走势、资金流向、量能变化与涨跌停数据的整体复盘</p>
+      </div>
+      <span class="rc-auto" id="reviewDateRange">--</span>
+    </div>
+    <div class="review-card review-card-full" id="summaryCard">
+      <div class="summary-hero" id="summaryHero"></div>
+      <div class="summary-metrics" id="summaryMetrics"></div>
+      <div class="summary-body" id="summaryBody"></div>
+      <div class="summary-source" id="summarySource"></div>
+    </div>
+  </section>
+
+  <!-- 交易规则 -->
+  <section class="section" id="rulesSection">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">交易纪律速查</h2>
+        <p class="section-sub">体系规则摘要 · 严格执行</p>
+      </div>
+    </div>
+    <div class="rules-grid">
+      <div class="rule-card">
+        <h4>跌破20日线 · 分场景处理</h4>
+        <div id="breakRules"></div>
+      </div>
+      <div class="rule-card">
+        <h4>关键入场与风控要点</h4>
+        <ul class="rule-list" id="entryRules"></ul>
+      </div>
+    </div>
+    <div class="stats-card">
+      <div class="stats-left">
+        <h4>关于胜率：体系靠的是盈亏比，不是高胜率</h4>
+        <p id="payoffText"></p>
+      </div>
+      <div class="stats-right" id="winrateList"></div>
+    </div>
+  </section>
+
+  <!-- 数据备份与同步（小字提醒） -->
+  <div class="backup-strip" id="backupSection">
+    <span class="bs-icon">💾</span>
+    <span class="bs-text">数据已三重备份：<b>在线看板</b>（手机/iPad 每日同步）· <b>本地快照</b> · <b>云盘资料库</b>，防丢失。</span>
+    <a class="bs-link" id="backupOnlineLink" href="#" target="_blank" rel="noopener">打开在线看板 ↗</a>
+    <button class="bs-export" id="exportBtn" title="导出当前数据 JSON">导出JSON</button>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p class="disclaimer">风险提示：本网站数据来自同花顺 iFinD 查询结果，仅为交易规则的可视化呈现与复盘辅助，不构成任何投资建议。均线交易体系不保证盈利，股市有风险，入市需谨慎。</p>
+    <p class="foot-meta">数据交易日：<span id="footDate">--</span> · 更新时间：<span id="footTime">--</span> · <span id="footRankNote"></span></p>
+  </div>
+</footer>
+
+<!-- 添加到主屏幕引导（仅iOS Safari/未安装时显示） -->
+<div class="a2hs-tip" id="a2hsTip">
+  <img class="a2hs-icon" src="icons/icon-192.png" alt="">
+  <div class="a2hs-body">把看板装到手机：<b>点底部分享按钮 → 添加到主屏幕</b>，以后像 App 一样一键打开，数据每天自动同步。</div>
+  <button class="a2hs-close" id="a2hsClose" aria-label="关闭">×</button>
+</div>
+
+<script src="data/data.js?v=8"></script>
+<script src="data/extra.js?v=8"></script>
+<script src="js/app.js?v=8"></script>
+<script>
+/* PWA：注册 Service Worker（离线可用 + 数据网络优先），仅在 http(s) 下生效 */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

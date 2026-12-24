@@ -1,0 +1,300 @@
+# -*- coding: utf-8 -*-
+"""云端公开数据采集公共模块（纯 Python 标准库，不依赖 WorkBuddy / iFinD MCP）。
+
+数据源均为同花顺 / 腾讯 / 东方财富公开接口：
+- 腾讯行情 qt.gtimg.cn：收盘价、前收、开盘、涨跌幅、换手率、总市值、成交量、量比、时间
+- 同花顺行情 K 线 d.10jqka.com.cn：不复权日线（MA5/20/60/250、10日均量、5日均换手率）
+- 东方财富 K 线 push2his.eastmoney.com：300 日不复权日线（同花顺 K 线不足 250 条时回退）
+- 同花顺数据中心 data.10jqka.com.cn：行业资金流向排行（881xxx 净额）、个股资金流向排行、人气榜
+- 同花顺行业成分股 q.10jqka.com.cn/thshy/detail/code/881xxx/：精确核验个股归属
+所有数字均来自真实查询，查询失败抛出异常由上层保留旧值，绝不编造。
+"""
+import json
+import re
+import time
+import urllib.parse
+import urllib.request
+
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
+
+
+def fetch(url, encoding='utf-8', referer=None, retries=3, timeout=18):
+    """带重试的 HTTP GET，返回解码后的文本。"""
+    last = None
+    for i in range(retries):
+        try:
+            headers = {'User-Agent': UA, 'Accept': '*/*'}
+            if referer:
+                headers['Referer'] = referer
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = resp.read()
+            return raw.decode(encoding, 'ignore')
+        except Exception as e:
+            last = e
+            if i < retries - 1:
+                time.sleep(1.2 * (i + 1))
+    raise RuntimeError('fetch failed: %s -> %s' % (url[:120], last))
+
+
+def _num(v, default=None):
+    try:
+        if v is None or v == '' or v == '-':
+            return default
+        return float(v)
+    except (TypeError, ValueError):
+        return default
+
+
+def tx_secid(code):
+    """把 6 位代码转为腾讯行情 secid（sh/sz/bj）。"""
+    code = str(code).zfill(6)
+    if code.startswith(('5', '6', '9', '1')) and not code.startswith(('15', '16', '18')):
+        return 'sh' + code
+    if code.startswith(('4', '8', '92')):
+        return 'bj' + code
+    return 'sz' + code
+
+
+def em_secid(code):
+    """把 6 位代码转为东方财富 secid（0=深/北, 1=沪）。"""
+    code = str(code).zfill(6)
+    if code.startswith(('6', '5', '9')) or code in ('000001',):
+        return '1.' + code
+    return '0.' + code
+
+
+def tx_quotes_secids(secids, batch=25):
+    """腾讯批量行情，入参为带市场前缀的 secid，返回 {secid: {...}}。"""
+    out = {}
+    secids = list(dict.fromkeys(secids))
+    for i in range(0, len(secids), batch):
+        part = secids[i:i + batch]
+        text = fetch('https://qt.gtimg.cn/q=' + ','.join(part), encoding='gbk')
+        for line in text.strip().split('\n'):
+            m = re.match(r'v_([a-z]{2}\d{6})="([^"]*)"', line.strip())
+            if not m:
+                continue
+            sid, body = m.group(1), m.group(2)
+            p = body.split('~')
+            if len(p) < 46:
+                continue
+            ts = p[30] if len(p) > 30 else ''
+            out[sid] = {
+                'secid': sid, 'name': p[1], 'code': p[2],
+                'close': _num(p[3]),
+                'prevClose': _num(p[4]),
+                'open': _num(p[5]),
+                'volHand': _num(p[36]) or _num(p[6]),          # 手
+                'amountWan': _num(p[37]),                       # 万元
+                'turn': _num(p[38]),                            # 换手率 %
+                'circCap': _num(p[44]),                         # 流通市值 亿
+                'cap': _num(p[45]),                             # 总市值 亿
+                'volRatio': _num(p[49]) if len(p) > 49 else None,
+                'chg': _num(p[32]),                             # 涨跌幅 %
+                'high': _num(p[33]) if len(p) > 33 else None,
+                'low': _num(p[34]) if len(p) > 34 else None,
+                'time': ts,
+                'tradeDate': (ts[:4] + '-' + ts[4:6] + '-' + ts[6:8]) if len(ts) >= 8 else None,
+            }
+    return out
+
+
+def tx_quotes(codes, batch=25):
+    """腾讯批量个股行情，返回 {6位代码: {...}}。"""
+    codes = [str(c).zfill(6) for c in dict.fromkeys(codes)]
+    raw = tx_quotes_secids([tx_secid(c) for c in codes], batch=batch)
+    return {sid[2:]: v for sid, v in raw.items()}
+
+
+def ths_kline(code, kind='hs'):
+    """同花顺不复权日线，返回 [{date, open, high, low, close, vol, amount, turn}]。"""
+    sym = ('%s_%s' % (kind, code)) if not str(code).startswith(('hs_', 'zs_')) else code
+    url = 'https://d.10jqka.com.cn/v6/line/%s/01/last.js' % sym
+    text = fetch(url, encoding='utf-8', referer='https://stockpage.10jqka.com.cn/')
+    m = re.search(r'"data":"([^"]+)"', text)
+    if not m:
+        raise RuntimeError('no kline data: %s' % sym)
+    rows = []
+    for line in m.group(1).split(';'):
+        p = line.split(',')
+        if len(p) < 6:
+            continue
+        d = p[0]
+        rows.append({
+            'date': ('%s-%s-%s' % (d[:4], d[4:6], d[6:8])) if len(d) == 8 else d,
+            'open': _num(p[1]), 'high': _num(p[2]), 'low': _num(p[3]),
+            'close': _num(p[4]), 'vol': _num(p[5]),
+            'amount': _num(p[6]) if len(p) > 6 else None,
+            'turn': _num(p[7]) if len(p) > 7 else None,
+        })
+    return rows
+
+
+def em_kline(code, lmt=300):
+    """东方财富不复权日线（lmt 300 可覆盖 MA250），字段同 ths_kline。"""
+    url = ('https://push2his.eastmoney.com/api/qt/stock/kline/get'
+           '?secid=%s&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61'
+           '&klt=101&fqt=0&end=20500101&lmt=%d' % (em_secid(code), lmt))
+    data = json.loads(fetch(url, encoding='utf-8')).get('data') or {}
+    rows = []
+    for line in data.get('klines') or []:
+        p = line.split(',')
+        if len(p) < 6:
+            continue
+        rows.append({
+            'date': p[0], 'open': _num(p[1]), 'close': _num(p[2]),
+            'high': _num(p[3]), 'low': _num(p[4]), 'vol': _num(p[5]),
+            'amount': _num(p[6]) if len(p) > 6 else None,
+            'turn': _num(p[8]) if len(p) > 8 else None,
+        })
+    return rows
+
+
+def sina_kline(code, lmt=300):
+    """新浪 300 日不复权日线，字段与 ths_kline 一致。"""
+    sym = code if str(code).startswith(('sh', 'sz', 'bj')) else tx_secid(code)
+    url = ('https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/'
+           'CN_MarketData.getKLineData?symbol=%s&scale=240&ma=no&datalen=%d'
+           % (sym, lmt))
+    arr = json.loads(fetch(url, encoding='utf-8'))
+    rows = []
+    for x in arr:
+        rows.append({
+            'date': x.get('day'), 'open': _num(x.get('open')),
+            'close': _num(x.get('close')), 'high': _num(x.get('high')),
+            'low': _num(x.get('low')), 'vol': _num(x.get('volume')),
+            'amount': None, 'turn': None,
+        })
+    return rows
+
+
+def kline_for(code, prefer_em=False):
+    """优先新浪 300 日（稳定不限流），失败回退同花顺 140 日 / 东财 300 日。"""
+    try:
+        rows = sina_kline(code)
+        if len(rows) >= 30:
+            return rows
+    except Exception:
+        pass
+    try:
+        return ths_kline(code)
+    except Exception:
+        return em_kline(code)
+
+
+def _mean(vals):
+    vals = [v for v in vals if v is not None]
+    return round(sum(vals) / len(vals), 4) if vals else None
+
+
+def indicators(rows, today_close=None, today_date=None, today_turn=None, float_shares=None):
+    """用历史日线 + 当日收盘合成指标（含当日，与原 iFinD 口径一致）。
+    float_shares 为流通股本（股），当日 K 线无换手率字段时按 vol/流通股本 计算。
+    """
+    rows = [r for r in rows if r.get('close') is not None]
+    if today_close is not None:
+        if rows and rows[-1]['date'] == today_date:
+            rows = rows[:-1]
+        rows = rows + [{'date': today_date, 'close': today_close,
+                        'vol': None, 'turn': today_turn}]
+    norm = []
+    for r in rows:
+        turn = r.get('turn')
+        if turn is None and float_shares and r.get('vol'):
+            turn = round(r['vol'] / float_shares * 100, 4)
+        norm.append({'close': r.get('close'), 'vol': r.get('vol'), 'turn': turn})
+    closes = [r['close'] for r in norm]
+    vols = [r['vol'] for r in norm if r['vol'] is not None]
+    turns = [r['turn'] for r in norm if r['turn'] is not None]
+    res = {}
+    for n in (5, 20, 60, 250):
+        res['ma%d' % n] = _mean(closes[-n:]) if len(closes) >= n else None
+    res['volMa10'] = _mean(vols[-10:]) if len(vols) >= 10 else None
+    res['turnAvg5'] = _mean(turns[-5:]) if len(turns) >= 5 else None
+    return res
+
+
+def _parse_table(html):
+    """解析同花顺资金流 HTML 表格，返回列表（单元格文本二维数组）。"""
+    out = []
+    for tr in re.findall(r'<tr[^>]*>(.*?)</tr>', html, re.S):
+        cells = [re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', c)).strip()
+                 for c in re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', tr, re.S)]
+        if cells:
+            out.append(cells)
+    return out
+
+
+def ths_sector_flow(pages=2):
+    """同花顺行业资金流向排行（仅 881xxx 二级行业），按页面净额降序。"""
+    out = []
+    for page in range(1, pages + 1):
+        url = 'https://data.10jqka.com.cn/funds/hyzjl/field/je/order/desc/page/%d/' % page
+        html = fetch(url, encoding='gbk', referer='https://data.10jqka.com.cn/funds/hyzjl/')
+        for tr in re.findall(r'<tr[^>]*>(.*?)</tr>', html, re.S):
+            code_m = re.search(r'(881\d{3})', tr)
+            cells = [re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', c)).strip()
+                     for c in re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', tr, re.S)]
+            if not code_m or len(cells) < 7:
+                continue
+            try:
+                net = round(float(cells[6]), 2)
+                chg = round(float(cells[3].replace('%', '')), 2)
+            except ValueError:
+                continue
+            out.append({'code': code_m.group(1), 'name': cells[1],
+                        'chg': chg, 'net': net,
+                        'inflow': _num(cells[4]), 'outflow': _num(cells[5])})
+    out.sort(key=lambda x: x['net'], reverse=True)
+    return out
+
+
+def _parse_money(s):
+    """把同花顺资金额 '8.67亿' / '-8260.93万' 转为亿元。"""
+    s = (s or '').replace(',', '').strip()
+    if not s or s == '--':
+        return None
+    m = re.match(r'^(-?[\d.]+)(亿|万|元)?$', s)
+    if not m:
+        return None
+    v = float(m.group(1))
+    unit = m.group(2) or '元'
+    return round(v if unit == '亿' else (v / 10000.0 if unit == '万' else v / 1e8), 4)
+
+
+def ths_stock_flow(pages=4):
+    """同花顺个股资金流向排行（按净额降序），返回 [(code,name,price,chg,net)]。"""
+    out = []
+    for page in range(1, pages + 1):
+        url = 'https://data.10jqka.com.cn/funds/ggzjl/field/zjjlr/order/desc/page/%d/' % page
+        html = fetch(url, encoding='gbk', referer='https://data.10jqka.com.cn/funds/ggzjl/')
+        for cells in _parse_table(html):
+            if len(cells) < 9 or not re.match(r'^\d{6}$', cells[1]):
+                continue
+            net = _parse_money(cells[8])
+            if net is None:
+                continue
+            out.append({
+                'code': cells[1], 'name': cells[2],
+                'price': _num(cells[3]), 'chg': _num(cells[4].replace('%', '')),
+                'net': net,
+            })
+    out.sort(key=lambda x: x['net'], reverse=True)
+    return out
+
+
+def ths_sector_members(code881):
+    """同花顺 881xxx 行业成分股代码集合。"""
+    url = 'https://q.10jqka.com.cn/thshy/detail/code/%s/' % code881
+    html = fetch(url, encoding='gbk')
+    codes = set(re.findall(r'(?<!\d)([0-9]{6})(?!\d)', html))
+    # 排除指数/板块代码与年份等噪声，仅保留 A 股代码段
+    return {c for c in codes if c.startswith(('0', '3', '6', '8', '9')) and not c.startswith('9')}
+
+
+def ths_hot_rank():
+    """同花顺官方人气榜原始返回。"""
+    url = ('https://dq.10jqka.com.cn/fuyao/hot_list_data/out/hot_list/v1/stock'
+           '?stock_type=a&type=day&list_type=normal')
+    return json.loads(fetch(url, encoding='utf-8'))

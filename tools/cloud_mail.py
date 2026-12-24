@@ -1,0 +1,71 @@
+# -*- coding: utf-8 -*-
+"""把当日复盘摘要通过 SMTP 邮件推送（纯标准库，供 GitHub Actions 调用）。
+
+所需环境变量（在 GitHub 仓库 Settings → Secrets and variables → Actions 中配置）：
+  SMTP_HOST  例如 smtp.qq.com / smtp.163.com / smtp.gmail.com
+  SMTP_PORT  例如 465（SSL）或 587（STARTTLS）
+  SMTP_USER  发件邮箱地址
+  SMTP_PASS  邮箱授权码（不是登录密码）
+  MAIL_TO    收件邮箱地址（可与 SMTP_USER 相同，多个用英文逗号分隔）
+  SITE_URL   可选，看板在线链接；默认读 data/data.js 的 meta.dataLinks.onlineUrl
+"""
+import os
+import smtplib
+import sys
+from datetime import datetime, timezone, timedelta
+from email.mime.text import MIMEText
+from email.utils import formataddr
+
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CST = timezone(timedelta(hours=8))
+
+
+def main():
+    host = os.environ.get('SMTP_HOST', '').strip()
+    port = int(os.environ.get('SMTP_PORT', '465') or 465)
+    user = os.environ.get('SMTP_USER', '').strip()
+    pwd = os.environ.get('SMTP_PASS', '').strip()
+    to = os.environ.get('MAIL_TO', '').strip()
+    if not all([host, user, pwd, to]):
+        print('MAIL_SKIPPED: 未配置 SMTP_HOST / SMTP_USER / SMTP_PASS / MAIL_TO')
+        sys.exit(0)
+
+    date = datetime.now(CST).strftime('%Y-%m-%d')
+    body_file = os.path.join(BASE, 'snapshots', 'mail_%s.md' % date)
+    if not os.path.exists(body_file):
+        print('MAIL_SKIPPED: 未找到当日摘要 %s' % body_file)
+        sys.exit(0)
+    with open(body_file, encoding='utf-8') as f:
+        body = f.read()
+    site = os.environ.get('SITE_URL', '').strip()
+    repo = os.environ.get('GITHUB_REPOSITORY', '').strip()
+    if not site and repo and '/' in repo:
+        owner, name = repo.split('/', 1)
+        site = 'https://%s.github.io/%s/' % (owner, name)
+    if not site:
+        site = 'https://ma-stock-review.app.workbuddy.host/?sharecode=IFWNWQWBZQ'
+    old = '在线看板：https://ma-stock-review.app.workbuddy.host/?sharecode=IFWNWQWBZQ'
+    if old in body:
+        body = body.replace(old, '在线看板：' + site)
+    elif '在线看板：' in body and 'https://' not in body.split('在线看板：')[-1][:40]:
+        body = body.replace('在线看板：', '在线看板：' + site)
+    subject = '每日选股复盘 · %s 收盘数据已更新' % date
+    msg = MIMEText(body, 'plain', 'utf-8')
+    msg['Subject'] = subject
+    msg['From'] = formataddr(('每日选股复盘', user))
+    msg['To'] = to
+    recipients = [x.strip() for x in to.split(',') if x.strip()]
+
+    if port == 465:
+        srv = smtplib.SMTP_SSL(host, port, timeout=30)
+    else:
+        srv = smtplib.SMTP(host, port, timeout=30)
+        srv.starttls()
+    with srv:
+        srv.login(user, pwd)
+        srv.sendmail(user, recipients, msg.as_string())
+    print('MAIL_OK', subject, '->', ','.join(recipients))
+
+
+if __name__ == '__main__':
+    main()
