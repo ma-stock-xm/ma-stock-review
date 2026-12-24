@@ -6,6 +6,12 @@ on:
   schedule:
     - cron: '0 15 * * *'
   workflow_dispatch:
+    inputs:
+      force:
+        description: '同一交易日强制重算口径（改代码 / 换数据源后刷新用）'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -33,7 +39,7 @@ jobs:
           node-version: '22'
 
       - name: 采集当日收盘数据并生成快照
-        run: python tools/cloud_update.py
+        run: python tools/cloud_update.py ${{ github.event_name == 'workflow_dispatch' && inputs.force && '--force' || '' }}
 
       - name: 强制数据一致性核对（AUDIT_OK 才继续）
         run: node tools/audit.js
