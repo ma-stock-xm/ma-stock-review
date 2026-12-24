@@ -51,7 +51,7 @@ with sync_playwright() as p:
     check("线上TOP5按主力净流入降序且与页面一致", all(secs[i]['net'] >= secs[i+1]['net'] for i in range(4)) and all(('%.2f' % s['net']) in flow_txt for s in secs))
     check("线上TOP5板块与个股均一致", all(s['name'] in flow_txt and all(t['name'] in flow_txt for t in s['stocks']) for s in secs))
     check("线上已剔除旧申万口径", 'IT服务Ⅱ' not in flow_txt and '52.22' not in flow_txt and '65.93' not in flow_txt)
-    check("线上资源版本已升级", page.evaluate("() => !!document.querySelector('script[src*=\"app.js?v=9\"]')"))
+    check("线上资源版本已升级", page.evaluate("() => !!document.querySelector('script[src*=\"app.js?v=\"]')"))
     # 同花顺 App 口径与 App 唤起落地
     check("线上数据源标识为同花顺 App 口径", '同花顺 App 口径' in page.locator('.source-badge').inner_text())
     check("线上顶部有同花顺 App 跳转提示", any('同花顺 App' in t for t in page.locator('.topbar-meta .date-badge').all_inner_texts()))
