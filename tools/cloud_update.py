@@ -23,11 +23,11 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(BASE, 'data')
 sys.path.insert(0, os.path.join(BASE, 'tools'))
 from cloud_common import (fetch, tx_quotes, tx_quotes_secids, kline_for, indicators,
-                          ths_sector_flow, ths_stock_flow, ths_stock_flow_all,
+                          ths_stock_flow, ths_stock_flow_all,
                           ths_sector_members, ths_sw_industry, ths_hot_rank, _num,
                           ths_market_summary, prev_trading_day, ths_prev_shsz_amount,
                           ths_flash, ths_index_indicators, ths_app_main_flow,
-                          ths_v_cookie, em_sector_main_flow, em_sector_members,
+                          ths_v_cookie, em_sector_main_flow_all, em_sector_members,
                           em_etf_main_flow)
 
 # 指数与个股 6 位代码可能冲突（000001 上证指数 vs 平安银行），指数必须用完整 secid
@@ -252,20 +252,23 @@ def main():
                 etf['idxMa20'] = idx_data[ic]['ind'].get('ma20', etf.get('idxMa20'))
 
     # ---------- 5. 当日主力净流入 TOP5 板块（同花顺 App「板块主力净流入」口径） ----------
-    # App 榜单为超大单＋大单净额；公开同源数据取东方财富行业板块/成分股主力净额 f62。
-    # 行业名录限定为同花顺 881xxx 二级行业名称，避免混入概念板块。
+    # App 榜单分「行业 / 概念 / 地域」三大类，口径为超大单＋大单净额；
+    # 公开同源数据取东方财富三类板块主力净额 f62，三类混合按净额降序取 TOP5。
     old_flow = load_json('flow.json', {})
     sectors = []
     try:
-        ths_all = ths_sector_flow(pages=6)
-        ths_names = {x['name'] for x in ths_all}
-        ths_code = {x['name']: x['code'] for x in ths_all}
-        log('同花顺二级行业名录 %d 个' % len(ths_names))
-        em = em_sector_main_flow()
-        log('东财板块主力净额 %d 个' % len(em))
-        top5 = [x for x in em if x['name'] in ths_names][:5]
+        em = em_sector_main_flow_all()
+        log('东财行业/概念/地域三类板块主力净额 %d 个' % len(em))
+        seen, top5 = set(), []
+        for x in em:
+            if x['name'] in seen:
+                continue
+            seen.add(x['name'])
+            top5.append(x)
+            if len(top5) >= 5:
+                break
         if len(top5) < 5:
-            raise RuntimeError('同源行业板块不足5个')
+            raise RuntimeError('三类板块不足5个')
         for sec in top5:
             bk = sec['code']
             try:
@@ -280,10 +283,11 @@ def main():
                                'price': q0.get('close'),
                                'chg': m['chg'] if m['chg'] is not None else q0.get('chg'),
                                'net': m['net']})
-            sectors.append({'code': ths_code.get(sec['name'], bk), 'emCode': bk,
+            sectors.append({'code': bk, 'emCode': bk, 'type': sec['type'],
                             'name': sec['name'], 'net': sec['net'],
                             'chg': sec['chg'], 'stocks': stocks})
-        log('主力净流入TOP5: ' + ' | '.join('%s %.2f亿' % (x['name'], x['net']) for x in sectors))
+        log('主力净流入TOP5(行业/概念/地域混合): ' +
+            ' | '.join('%s[%s] %.2f亿' % (x['name'], x['type'], x['net']) for x in sectors))
     except Exception as e:
         log('ERROR 板块主力净流入失败，沿用旧TOP5: %s' % str(e)[:150])
         sectors = old_flow.get('sectors', [])
@@ -299,6 +303,10 @@ def main():
                 base.update({'name': x['name'], 'net': x['net']})
                 if x.get('code'):
                     base['code'] = x['code']
+                if x.get('type'):
+                    base['type'] = x['type']
+                if x.get('emCode'):
+                    base['emCode'] = x['emCode']
                 if x.get('chg') is not None:
                     base['chg'] = x['chg']
                 if x.get('stocks'):
@@ -372,15 +380,15 @@ def main():
             if c in fund_stocks:
                 s['price'] = fund_stocks[c]['close']
 
-    # ---------- 8. 更新 flow.json（收盘价、涨跌幅、TOP5 行业） ----------
+    # ---------- 8. 更新 flow.json（收盘价、涨跌幅、TOP5 板块） ----------
     flow = dict(old_flow)
     flow['date'] = new_date
     flow['sectors'] = sectors
     flow['metric'] = '主力净流入'
     flow['source'] = ('同花顺 App「板块主力净流入」口径（超大单＋大单净额）· '
-                      '东方财富同源板块/成分股主力净额榜 + 用户核对的 App 榜单快照校准 + 腾讯行情收盘核对')
-    flow['note'] = ('TOP5 仅同花顺二级行业板块(881xxx)，不含概念板块；'
-                    '板块及个股「主力净流入」均为超大单＋大单净额口径，与同花顺 App「板块主力净流入」榜同源，'
+                      '东方财富同源行业/概念/地域三大类板块与成分股主力净额榜 + 用户核对的 App 榜单快照校准 + 腾讯行情收盘核对')
+    flow['note'] = ('TOP5 为同花顺 App「板块主力净流入」榜的行业、概念、地域三大类板块混合后按主力净流入降序取前5，'
+                    '每板块标注所属类别；板块及个股「主力净流入」均为超大单＋大单净额口径，与该榜同源，'
                     '由东方财富同源数据自动更新，若当日有用户核对的 App 榜单快照则优先采用；'
                     '板块内前3按个股主力净流入降序。高关注度 ETF 看板单独采用东方财富 ETF 主力净额口径。')
     cp = dict(flow.get('closePrice') or {})
@@ -476,8 +484,8 @@ def main():
                   if delta_amt is not None else '较前一交易日持平')
     flat_desc = ('平盘 %d 家；' % flat) if flat is not None else ''
     mr['metrics'] = [
-        {'label': '行业主力净流入合计', 'value': '%+.2f亿' % net_sum,
-         'sub': '同花顺 881xxx 二级行业净额合计（App 资金流向口径）', 'tone': 'flat'},
+        {'label': 'TOP5 板块主力净流入合计', 'value': '%+.2f亿' % net_sum,
+         'sub': '行业/概念/地域三大类混合 TOP5（同花顺 App「板块主力净流入」口径）', 'tone': 'flat'},
         {'label': '全市场成交额', 'value': '%.2f亿' % total_amt,
          'sub': '%s（沪深 %.2f / 北交所 %.2f）' % (delta_desc, shsz_amt, bj_amt),
          'tone': 'flat'},
@@ -492,7 +500,7 @@ def main():
     top_desc = '、'.join('%s %+.2f亿' % (s['name'], s['net']) for s in sectors[:3])
     mr['paragraphs'] = [
         '【走势】%s 收盘，四大核心指数：%s。' % (new_date, idx_desc),
-        '【资金】同花顺 881xxx 二级行业主力净流入合计 %+.2f 亿；净流入前三行业：%s。'
+        '【资金】同花顺 App「板块主力净流入」行业/概念/地域三大类混合 TOP5 合计 %+.2f 亿；净流入前三板块：%s。'
         % (net_sum, top_desc if top_desc else '暂无'),
         '【量能】全市场成交 %.2f 亿元（沪深 %.2f 亿 / 北交所 %.2f 亿）%s。'
         % (total_amt, shsz_amt, bj_amt,
@@ -552,7 +560,7 @@ def main():
             zr = {
                 'date': new_date,
                 'consensus': '同花顺当日综述：' + ai_text,
-                'divergence': '当日行业主力净流入前三：' + leaders + '；全站统一同花顺 App 资金流向口径（净额），不再使用 iFinD 口径。',
+                'divergence': '当日板块主力净流入前三（行业/概念/地域三大类混合）：' + leaders + '；全站统一同花顺 App「板块主力净流入」口径（超大单＋大单净额），不再使用 iFinD 口径。',
                 'bloggers': [today_item] + old_bloggers[:8],
                 'sourceNote': ('第1条为当日同花顺首页实时综述；其余为最近一期可核查公开报道（保留原文链接与日期）。'
                                '微博、抖音、小红书当日未检索到可核查公开原文与链接，按纪律不编造昵称、言论或链接，后续持续检索。')
@@ -660,11 +668,11 @@ def write_mail(D, E, stat, now_str, skipped=False):
         for x in D.get('moreIndices', []):
             lines.append('- %s %s %s%% · MA20 %s' % (x.get('name'), fmt(x.get('close')),
                                                      pct(x.get('chg')), fmt(x.get('ma20'))))
-        lines += ['', '## 当日主力净流入 TOP5 行业板块（同花顺 App 资金流向口径）']
+        lines += ['', '## 当日主力净流入 TOP5 板块（同花顺 App「板块主力净流入」· 行业/概念/地域三大类混合）']
         for i, s in enumerate(stat['sectors'], 1):
             names = '、'.join('%s %s亿' % (t['name'], fmt(t['net'])) for t in s.get('stocks', []))
-            lines.append('%d. %s（%s）主力净流入 +%s 亿，板块 %s%%；前3：%s'
-                         % (i, s['name'], s['code'], fmt(s['net']), pct(s['chg']), names))
+            lines.append('%d. %s（%s · %s）主力净流入 +%s 亿，板块 %s%%；前3：%s'
+                         % (i, s['name'], s.get('type') or '板块', s['code'], fmt(s['net']), pct(s['chg']), names))
         lines += ['', '## 分层选股名单前后对比']
         prev = (E.get('history') or {}).get('prevPools') or {}
         now_pools = dict(parse_screens(D))

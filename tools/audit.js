@@ -54,12 +54,16 @@ Object.keys(FUND).forEach(c => {
 ck('flow.chgPct 与收盘涨跌幅一致', fcBad.length === 0, fcBad.slice(0, 6).join(' '));
 ck('flow.closePrice 与收盘价一致', fpBad.length === 0, fpBad.slice(0, 6).join(' '));
 
-// 4. 资金净流入 TOP5 行业板块（同花顺二级行业，仅行业板块）
+// 4. 资金净流入 TOP5 板块（同花顺 App「板块主力净流入」：行业/概念/地域三大类混合）
 const secs = F.sectors || [];
-ck('TOP5 行业板块数量=5', secs.length === 5, String(secs.length));
-ck('TOP5 均为同花顺行业板块(881xxx)', secs.every(s => /^881\d{3}$/.test(String(s.code || ''))), secs.map(s => s.name + '/' + s.code).join(' '));
+const SECTOR_TYPES = ['行业', '概念', '地域'];
+ck('TOP5 板块数量=5', secs.length === 5, String(secs.length));
+ck('TOP5 均为东财同源 BK 板块且标注类别',
+  secs.every(s => /^BK\d{4}$/.test(String(s.code || '')) && SECTOR_TYPES.indexOf(s.type) >= 0),
+  secs.map(s => s.name + '/' + s.code + '/' + s.type).join(' '));
 ck('TOP5 按净额降序', secs.every((s, i) => i === 0 || secs[i - 1].net >= s.net), secs.map(s => s.net).join(','));
-ck('TOP5 无概念/申万口径名', !secs.some(s => /Ⅱ|概念/.test(s.name)));
+ck('TOP5 为行业/概念/地域三大类混合榜', /三大类/.test(F.note || '') && /三大类/.test(F.source || ''), (F.note || '').slice(0, 80));
+ck('TOP5 无申万旧口径名', !secs.some(s => /Ⅱ/.test(s.name)));
 ck('每板块3只且按净额降序', secs.every(s => (s.stocks || []).length === 3 && s.stocks.every((t, i) => i === 0 || s.stocks[i - 1].net >= t.net)));
 ck('板块个股价格/涨跌幅为收盘值', secs.every(s => s.stocks.every(t => num(t.price) && num(t.chg) && num(t.net))));
 ck('板块涨跌幅已填写', secs.every(s => num(s.chg)));
@@ -101,7 +105,7 @@ ck('资金榜与 App 快照数值一致', (function(){
   var snap = require('../data/appFlowSnapshot.json');
   if (snap.date !== D.meta.tradeDate) return false;
   var a = snap.sectors, b = F.sectors || [];
-  return a.length === 5 && b.length === 5 && a.every(function(x,i){ return x.name === b[i].name && Math.abs(x.net - b[i].net) < 0.005; });
+  return a.length === 5 && b.length === 5 && a.every(function(x,i){ return x.name === b[i].name && x.type === b[i].type && Math.abs(x.net - b[i].net) < 0.005; });
 })());
 
 // 7. 复盘内容完整性

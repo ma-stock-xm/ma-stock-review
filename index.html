@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>均线择时 · 每日选股与复盘系统 | 同花顺 App 口径</title>
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
-<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
 
@@ -29,7 +29,7 @@
     </div>
     <div class="topbar-meta">
       <div class="source-badge"><span class="dot"></span>同花顺 App 口径</div>
-      <div class="date-badge" title="手机 / iPad 点击个股名称或「同花顺↗」会直接唤起同花顺 App 分时走势图；未安装或唤起失败时自动打开同花顺网页版">手机点名称 → 同花顺 App ↗</div>
+      <div class="date-badge" title="手机 / iPad 点击指数卡片、股票名称或「同花顺↗」只唤起同花顺 App 并直达对应分时走势图，不打开网页版；电脑端点击打开同花顺网页版走势图">手机点名称 → 同花顺 App ↗</div>
       <div class="date-badge">交易日 <strong id="tradeDate">--</strong></div>
     </div>
   </div>
@@ -65,7 +65,7 @@
     <div class="section-head">
       <div>
         <h2 class="section-title">当日主力净流入 TOP5 板块</h2>
-        <p class="section-sub">同花顺 App「板块主力净流入」口径（超大单＋大单净额）· 行业板块按主力净流入降序 TOP5（不含概念板块）· 每板块主力净流入前3个股 · 东方财富同源数据校验</p>
+        <p class="section-sub">同花顺 App「板块主力净流入」口径（超大单＋大单净额）· 行业 / 概念 / 地域三大类板块混合后按主力净流入降序 TOP5 · 每板块标注类别并列出主力净流入前3个股 · 东方财富同源数据校验</p>
       </div>
       <span class="rc-auto" id="sectorFlowDate">--</span>
     </div>
@@ -241,9 +241,9 @@
   <button class="a2hs-close" id="a2hsClose" aria-label="关闭">×</button>
 </div>
 
-<script src="data/data.js?v=10"></script>
-<script src="data/extra.js?v=10"></script>
-<script src="js/app.js?v=10"></script>
+<script src="data/data.js?v=11"></script>
+<script src="data/extra.js?v=11"></script>
+<script src="js/app.js?v=11"></script>
 <script>
 /* PWA：注册 Service Worker（离线可用 + 数据网络优先），仅在 http(s) 下生效 */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

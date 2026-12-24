@@ -47,7 +47,11 @@ with sync_playwright() as p:
 
     secs = page.evaluate("() => window.STOCK_EXTRA.flow.sectors")
     flow_txt = page.locator('#sectorFlowGrid').inner_text()
-    check("线上TOP5均为同花顺881xxx行业", len(secs) == 5 and all(re.match(r'^881\d{3}$', str(s['code'])) for s in secs), str([s['code'] for s in secs]))
+    check("线上TOP5为三大类混合并标注类别",
+          len(secs) == 5 and all(re.match(r'^BK\d{4}$', str(s['code'])) and s.get('type') in ('行业', '概念', '地域') for s in secs),
+          str([(s['name'], s['code'], s.get('type')) for s in secs]))
+    check("线上TOP5类别标签渲染", page.locator('#sectorFlowGrid .sf-type').count() == 5)
+    check("线上资金榜口径为三大类混合", '三大类' in page.locator('#sectorFlowSection .section-sub').inner_text())
     check("线上TOP5按主力净流入降序且与页面一致", all(secs[i]['net'] >= secs[i+1]['net'] for i in range(4)) and all(('%.2f' % s['net']) in flow_txt for s in secs))
     check("线上TOP5板块与个股均一致", all(s['name'] in flow_txt and all(t['name'] in flow_txt for t in s['stocks']) for s in secs))
     check("线上已剔除旧申万口径", 'IT服务Ⅱ' not in flow_txt and '52.22' not in flow_txt and '65.93' not in flow_txt)

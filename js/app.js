@@ -29,8 +29,6 @@
     c = c.replace(/\D/g, '').slice(-6);
     return { code: c, market: '33', web: 'https://stockpage.10jqka.com.cn/' + c + '/' };
   }
-  var thsq = function (code) { return thsTarget(code).web; };
-
   // ---------- 同花顺 App 唤起：手机 / iPad 点击直达对应分时走势图 ----------
   // 全部平台统一用官方 amihexin:// 带参数 scheme（backWash open("3") 同款），
   // 不再经过 sjcg.html Universal Link：该页面 JS 会跳无参数 amihexin:// 导致丢失分时参数。
@@ -38,25 +36,21 @@
   function thsAppUrl(t) {
     return 'amihexin://webid=2205&stockcode=' + t.code + '&marketid=' + t.market;
   }
+  // 手机 / iPad：站内所有链接的 href 本身就是同花顺 App 分时图协议，不再产生任何网页版跳转；
+  // 电脑端：保留同花顺网页版走势图作为兜底（用户确认口径）。
+  var thsq = function (code) {
+    var t = thsTarget(code);
+    return THS_MOBILE ? thsAppUrl(t) : t.web;
+  };
   document.addEventListener('click', function (ev) {
     if (!THS_MOBILE || ev.defaultPrevented || ev.metaKey || ev.ctrlKey) return;
     var node = ev.target;
-    var a = node && node.closest ? node.closest('a[href*="stockpage.10jqka.com.cn"]') : null;
+    var a = node && node.closest ? node.closest('a[href^="amihexin://"]') : null;
     if (!a) return;
     var href = a.getAttribute('href') || '';
-    var m = href.match(/stockpage\.10jqka\.com\.cn\/([^/?#]+)/);
-    if (!m) return;
-    var t = thsTarget(decodeURIComponent(m[1]));
-    if (!t.code) return;
+    // 只唤起同花顺 App；不做网页版回退，也不打开空白标签页
     ev.preventDefault();
-    var started = Date.now();
-    try { window.location.href = thsAppUrl(t); } catch (err) { /* 忽略 */ }
-    // 未成功唤起（页面仍可见）时自动回退同花顺网页版走势图
-    setTimeout(function () {
-      if (!document.hidden && Date.now() - started < 4000) {
-        window.open(href, '_blank', 'noopener');
-      }
-    }, 1300);
+    try { window.location.href = href; } catch (err) { /* 忽略 */ }
   }, true);
 
   // ---------- 顶部信息 ----------
@@ -162,11 +156,14 @@
           '<span class="sfs-net' + netCls + '">' + netTxt + '亿</span>' +
           '</div>';
       }).join('');
+      var typeCls = { '行业': 'ty-industry', '概念': 'ty-concept', '地域': 'ty-region' };
       return '<div class="sf-col">' +
         '<div class="sf-head">' +
         '<span class="sf-rank r' + (i + 1) + '">TOP ' + (i + 1) + '</span>' +
-        '<span class="sf-name">' + sec.name + '</span>' +
-        '<span class="sf-net">+' + fmt(sec.net, 2) + '<small>亿</small></span>' +
+        '<div class="sf-title"><span class="sf-name">' + sec.name + '</span>' +
+        (sec.type ? '<span class="sf-type ' + (typeCls[sec.type] || '') + '">' + sec.type + '</span>' : '') +
+        '</div>' +
+        '<span class="sf-net">' + (sec.net >= 0 ? '+' : '') + fmt(sec.net, 2) + '<small>亿</small></span>' +
         '</div>' +
         '<div class="sf-stocks">' + stocksHtml + '</div>' +
         '</div>';

@@ -5,7 +5,7 @@
 - 同花顺官方盘面 q.10jqka.com.cn/api.php?t=indexflash：上涨/下跌家数、涨停/跌停家数（hexin-v 鉴权）
 - 同花顺行情 K 线 d.10jqka.com.cn：不复权日线（MA5/20/60/250、四大指数 MA，与 App 均线图一致）
 - 同花顺数据中心 data.10jqka.com.cn：881xxx 行业分类、行业成分股、个股资金流、人气榜
-- 主力净流入：超大单+大单净额（同花顺 App「主力净流入」榜单口径），按同花顺 881xxx 行业分类聚合
+- 主力净流入：超大单+大单净额（同花顺 App「板块主力净流入」榜单口径），行业/概念/地域三大类混合取 TOP5
 - 腾讯行情 qt.gtimg.cn：收盘价、前收、开盘、涨跌幅、换手率、总市值、成交量、量比、时间
 所有数字均来自真实查询，查询失败抛出异常由上层保留旧值，绝不编造。
 """
@@ -13,6 +13,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 import urllib.parse
 import urllib.request
@@ -593,6 +594,37 @@ def em_sector_main_flow(pz=500):
         out.append({'code': x.get('f12'), 'name': x.get('f14'),
                     'chg': _num(x.get('f3')),
                     'net': round(float(x['f62']) / 1e8, 4)})
+    out.sort(key=lambda x: x['net'], reverse=True)
+    return out
+
+
+# 东财板块分类与同花顺 App「板块主力净流入」的三大分类一一对应：
+# t:2 行业板块 / t:3 概念板块 / t:1 地域板块。
+EM_SECTOR_TYPES = (('行业', 'm:90+t:2'), ('概念', 'm:90+t:3'), ('地域', 'm:90+t:1'))
+
+
+def em_sector_main_flow_all(pz=100):
+    """东财行业/概念/地域三大类板块主力净额榜，混合后按净额降序返回
+    [{code:'BKxxxx',name,type:'行业|概念|地域',chg,net(亿)}]。
+
+    单个分类失败时跳过该类（不阻断其余两类），全部失败则抛异常。
+    """
+    out, ok = [], 0
+    for type_name, fs in EM_SECTOR_TYPES:
+        try:
+            rows = _em_clist(fs, pz=pz)
+        except Exception as e:
+            print('WARN 东财%s板块采集失败: %s' % (type_name, str(e)[:100]), file=sys.stderr)
+            continue
+        ok += 1
+        for x in rows:
+            if x.get('f62') is None:
+                continue
+            out.append({'code': x.get('f12'), 'name': x.get('f14'),
+                        'type': type_name, 'chg': _num(x.get('f3')),
+                        'net': round(float(x['f62']) / 1e8, 4)})
+    if not ok:
+        raise RuntimeError('东财三大类板块全部采集失败')
     out.sort(key=lambda x: x['net'], reverse=True)
     return out
 

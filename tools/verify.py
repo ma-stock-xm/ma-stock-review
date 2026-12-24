@@ -31,15 +31,18 @@ with sync_playwright() as p:
     check("资金净流入TOP5板块", page.locator('.sf-col').count() == 5)
     sf_txt = page.locator('#sectorFlowGrid').inner_text()
     secs = page.evaluate("() => window.STOCK_EXTRA.flow.sectors")
-    check("资金榜均为同花顺881xxx行业", len(secs) == 5 and all(re.match(r'^881\d{3}$', str(s['code'])) for s in secs), str([s['code'] for s in secs]))
+    check("资金榜均为三大类同源板块并标注类别",
+          len(secs) == 5 and all(re.match(r'^BK\d{4}$', str(s['code'])) and s.get('type') in ('行业', '概念', '地域') for s in secs),
+          str([(s['name'], s['code'], s.get('type')) for s in secs]))
+    check("资金榜类别标签渲染", page.locator('#sectorFlowGrid .sf-type').count() == 5)
     check("资金榜按主力净流入降序", all(secs[i]['net'] >= secs[i+1]['net'] for i in range(4)), str([s['net'] for s in secs]))
-    check("资金榜含同花顺行业TOP5", all(s['name'] in sf_txt for s in secs), sf_txt[:160])
+    check("资金榜含三大类混合TOP5", all(s['name'] in sf_txt for s in secs), sf_txt[:160])
     check("资金榜主力净流入与同花顺一致", all(('%.2f' % s['net']) in sf_txt for s in secs), sf_txt[:200])
     check("资金榜前3个股正确", all(t['name'] in sf_txt for s in secs for t in s['stocks']), sf_txt[:300])
     check("资金榜每板块3只按主力净流入降序", all(len(s['stocks']) == 3 and all(s['stocks'][i]['net'] >= s['stocks'][i+1]['net'] for i in range(2)) for s in secs))
     check("资金榜不含申万旧板块名", 'IT服务Ⅱ' not in sf_txt and '65.93' not in sf_txt)
     check("原操作速览已删除", page.locator('#actionBrief').count() == 0)
-    check("资金榜口径说明可见", '同花顺二级行业' in page.locator('#sectorFlowNote').inner_text() or '同花顺二级行业' in page.locator('#sectorFlowSection .section-sub').inner_text())
+    check("资金榜口径说明可见", '三大类' in page.locator('#sectorFlowNote').inner_text() or '三大类' in page.locator('#sectorFlowSection .section-sub').inner_text())
     # 3b. 同花顺 App 口径 / App 唤起落地
     check("数据源标识为同花顺 App 口径", '同花顺 App 口径' in page.locator('.source-badge').inner_text())
     check("顶部有同花顺 App 跳转提示", any('同花顺 App' in t for t in page.locator('.topbar-meta .date-badge').all_inner_texts()))

@@ -323,7 +323,12 @@ a.zb-name:hover{color:#1a4f8a;border-bottom-style:solid}
 .sf-head{display:flex;flex-direction:column;gap:3px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
 .sf-rank{font-size:10px;font-weight:700;color:#fff;background:var(--up);border-radius:5px;padding:1px 7px;align-self:flex-start}
 .sf-rank.r2{background:#d9574a}.sf-rank.r3{background:#e07b3a}.sf-rank.r4{background:#b8860b}.sf-rank.r5{background:#7a8a5a}
-.sf-name{font-size:14px;font-weight:700;color:var(--ink);line-height:1.3}
+.sf-title{display:flex;align-items:center;gap:6px;min-width:0}
+.sf-name{font-size:14px;font-weight:700;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf-type{font-size:10px;font-weight:700;border:1px solid var(--line);border-radius:4px;padding:0 5px;line-height:16px;flex:none}
+.sf-type.ty-industry{color:#a06b09;border-color:#e6cd95;background:#fff8e9}
+.sf-type.ty-concept{color:#2b6cb0;border-color:#bcd5ef;background:#f1f7ff}
+.sf-type.ty-region{color:#0a8a4a;border-color:#a9dec1;background:#f0faf4}
 .sf-net{font-size:17px;font-weight:750;color:var(--up);font-variant-numeric:tabular-nums}
 .sf-net small{font-size:11px;font-weight:600;margin-left:2px}
 .sf-stocks{margin-top:8px;display:flex;flex-direction:column;gap:7px}
