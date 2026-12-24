@@ -1,1 +1,1692 @@
-{"status_code":0,"data":{"stock_list":[{"market":33,"code":"000158","rate":"7896292","rise_and_fall":null,"name":"常山北明","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"持续上榜"},"order":1},{"market":33,"code":"002086","rate":"4915449","rise_and_fall":9.0121,"name":"东方海洋","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"持续上榜"},"order":2},{"market":33,"code":"002642","rate":"4810766","rise_and_fall":null,"name":"荣联科技","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"3天2板"},"order":3},{"market":33,"code":"002583","rate":"4566341","rise_and_fall":null,"name":"海能达","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"4天3板"},"order":4},{"market":33,"code":"002467","rate":"4565892","rise_and_fall":-9.9635,"name":"二六三","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"持续上榜"},"order":5},{"market":33,"code":"600410","rate":"4073674","rise_and_fall":null,"name":"华胜天成","hot_rank_chg":0,"topic":null,"tag":{},"order":6},{"market":33,"code":"002242","rate":"3936284","rise_and_fall":null,"name":"九阳股份","hot_rank_chg":0,"topic":null,"tag":{},"order":7},{"market":33,"code":"002268","rate":"3611725","rise_and_fall":-7.3187,"name":"电科网安","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"持续上榜"},"order":8},{"market":33,"code":"601360","rate":"3365364","rise_and_fall":null,"name":"三六零","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"2天1板"},"order":9},{"market":33,"code":"002368","rate":"3235478","rise_and_fall":null,"name":"太极股份","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"4天3板"},"order":10},{"market":33,"code":"300308","rate":"3119896","rise_and_fall":null,"name":"中际旭创","hot_rank_chg":0,"topic":null,"tag":{},"order":11},{"market":33,"code":"000888","rate":"3067439","rise_and_fall":null,"name":"峨眉山A","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"3天2板"},"order":12},{"market":33,"code":"000066","rate":"3020949","rise_and_fall":null,"name":"中国长城","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"2天1板"},"order":13},{"market":33,"code":"000721","rate":"2954633","rise_and_fall":-9.9723,"name":"西安饮食","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"12天7板"},"order":14},{"market":33,"code":"000678","rate":"2897071","rise_and_fall":6.6489,"name":"襄阳轴承","hot_rank_chg":0,"topic":null,"tag":{},"order":15},{"market":33,"code":"300502","rate":"2879578","rise_and_fall":null,"name":"新易盛","hot_rank_chg":0,"topic":null,"tag":{},"order":16},{"market":33,"code":"600797","rate":"2814716","rise_and_fall":-9.9471,"name":"浙大网新","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"2天1板"},"order":17},{"market":33,"code":"002724","rate":"2214941","rise_and_fall":null,"name":"海洋王","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"4天3板"},"order":18},{"market":33,"code":"002045","rate":"2141569","rise_and_fall":null,"name":"国光电器","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"5天4板"},"order":19},{"market":33,"code":"000525","rate":"2038150","rise_and_fall":null,"name":"红太阳","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"2天2板"},"order":20},{"market":33,"code":"002261","rate":"1984914","rise_and_fall":null,"name":"拓维信息","hot_rank_chg":0,"topic":null,"tag":{},"order":21},{"market":33,"code":"002685","rate":"1980270","rise_and_fall":null,"name":"华东重机","hot_rank_chg":0,"topic":null,"tag":{},"order":22},{"market":33,"code":"600171","rate":"1886237","rise_and_fall":null,"name":"上海贝岭","hot_rank_chg":0,"topic":null,"tag":{},"order":23},{"market":33,"code":"002384","rate":"1864162","rise_and_fall":null,"name":"东山精密","hot_rank_chg":0,"topic":null,"tag":{},"order":24},{"market":33,"code":"300394","rate":"1683331","rise_and_fall":null,"name":"天孚通信","hot_rank_chg":0,"topic":null,"tag":{},"order":25},{"market":33,"code":"600839","rate":"1677961","rise_and_fall":null,"name":"四川长虹","hot_rank_chg":0,"topic":null,"tag":{},"order":26},{"market":33,"code":"603667","rate":"1653378","rise_and_fall":null,"name":"五洲新春","hot_rank_chg":0,"topic":null,"tag":{},"order":27},{"market":33,"code":"002432","rate":"1637638","rise_and_fall":-4.4953,"name":"九安医疗","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"2天1板"},"order":28},{"market":33,"code":"002131","rate":"1612940","rise_and_fall":null,"name":"利欧股份","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"2天1板"},"order":29},{"market":33,"code":"605179","rate":"1597404","rise_and_fall":null,"name":"一鸣食品","hot_rank_chg":0,"topic":null,"tag":{},"order":30},{"market":33,"code":"000656","rate":"1579078","rise_and_fall":null,"name":"金科股份","hot_rank_chg":0,"topic":null,"tag":{},"order":31},{"market":33,"code":"603360","rate":"1564538","rise_and_fall":null,"name":"百傲化学","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"3天2板"},"order":32},{"market":33,"code":"600376","rate":"1516501","rise_and_fall":-9.9723,"name":"首开股份","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"7天4板"},"order":33},{"market":33,"code":"002017","rate":"1440497","rise_and_fall":null,"name":"东信和平","hot_rank_chg":0,"topic":null,"tag":{},"order":34},{"market":33,"code":"003029","rate":"1439132","rise_and_fall":null,"name":"吉大正元","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"2天1板"},"order":35},{"market":33,"code":"000555","rate":"1437079","rise_and_fall":-9.9725,"name":"神州信息","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"2天1板"},"order":36},{"market":33,"code":"000796","rate":"1435515","rise_and_fall":null,"name":"凯撒旅业","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"3天3板"},"order":37},{"market":33,"code":"688825","rate":"1428429","rise_and_fall":null,"name":"长鑫科技","hot_rank_chg":0,"topic":null,"tag":{},"order":38},{"market":33,"code":"003021","rate":"1382165","rise_and_fall":4.6364,"name":"兆威机电","hot_rank_chg":0,"topic":null,"tag":{},"order":39},{"market":33,"code":"603232","rate":"1303455","rise_and_fall":-9.9957,"name":"格尔软件","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"2天1板"},"order":40},{"market":33,"code":"000573","rate":"1247792","rise_and_fall":null,"name":"粤宏远A","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"4天4板"},"order":41},{"market":33,"code":"603080","rate":"1211049","rise_and_fall":null,"name":"新疆火炬","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"2天2板"},"order":42},{"market":33,"code":"000700","rate":"1193018","rise_and_fall":7.47,"name":"模塑科技","hot_rank_chg":0,"topic":null,"tag":{},"order":43},{"market":33,"code":"688836","rate":"1169400","rise_and_fall":null,"name":"宇树科技","hot_rank_chg":0,"topic":null,"tag":{},"order":44},{"market":33,"code":"002119","rate":"1153743","rise_and_fall":-6.6234,"name":"康强电子","hot_rank_chg":0,"topic":null,"tag":{},"order":45},{"market":33,"code":"002197","rate":"1152483","rise_and_fall":-6.455,"name":"证通电子","hot_rank_chg":0,"topic":null,"tag":{},"order":46},{"market":33,"code":"002163","rate":"1123128","rise_and_fall":null,"name":"海南发展","hot_rank_chg":0,"topic":null,"tag":{},"order":47},{"market":33,"code":"002931","rate":"1121239","rise_and_fall":null,"name":"锋龙股份","hot_rank_chg":0,"topic":null,"tag":{},"order":48},{"market":33,"code":"603712","rate":"1094020","rise_and_fall":null,"name":"七一二","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"2天2板"},"order":49},{"market":33,"code":"600519","rate":"1086106","rise_and_fall":null,"name":"贵州茅台","hot_rank_chg":0,"topic":null,"tag":{},"order":50},{"market":33,"code":"600719","rate":"1084952","rise_and_fall":-9.4048,"name":"大连热电","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"8天4板"},"order":51},{"market":33,"code":"000530","rate":"1071408","rise_and_fall":null,"name":"冰山冷热","hot_rank_chg":0,"topic":null,"tag":{},"order":52},{"market":33,"code":"300115","rate":"1069676","rise_and_fall":null,"name":"长盈精密","hot_rank_chg":0,"topic":null,"tag":{},"order":53},{"market":33,"code":"600877","rate":"1065266","rise_and_fall":null,"name":"电科芯片","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"6天3板"},"order":54},{"market":33,"code":"000995","rate":"1060869","rise_and_fall":null,"name":"皇台酒业","hot_rank_chg":0,"topic":null,"tag":{},"order":55},{"market":33,"code":"002077","rate":"1047553","rise_and_fall":null,"name":"大港股份","hot_rank_chg":0,"topic":null,"tag":{},"order":56},{"market":33,"code":"000572","rate":"1038775","rise_and_fall":null,"name":"海马汽车","hot_rank_chg":0,"topic":null,"tag":{},"order":57},{"market":33,"code":"300750","rate":"1034686","rise_and_fall":null,"name":"宁德时代","hot_rank_chg":0,"topic":null,"tag":{},"order":58},{"market":33,"code":"002031","rate":"1032488","rise_and_fall":null,"name":"巨轮智能","hot_rank_chg":0,"topic":null,"tag":{},"order":59},{"market":33,"code":"600111","rate":"965913","rise_and_fall":null,"name":"北方稀土","hot_rank_chg":0,"topic":null,"tag":{},"order":60},{"market":33,"code":"600127","rate":"934921","rise_and_fall":null,"name":"金健米业","hot_rank_chg":0,"topic":null,"tag":{},"order":61},{"market":33,"code":"002506","rate":"921955","rise_and_fall":null,"name":"协鑫集成","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"2天1板"},"order":62},{"market":33,"code":"603069","rate":"921264","rise_and_fall":null,"name":"海汽集团","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"3天2板"},"order":63},{"market":33,"code":"300058","rate":"909946","rise_and_fall":null,"name":"蓝色光标","hot_rank_chg":0,"topic":null,"tag":{},"order":64},{"market":33,"code":"600418","rate":"885342","rise_and_fall":null,"name":"江淮汽车","hot_rank_chg":0,"topic":null,"tag":{},"order":65},{"market":33,"code":"600606","rate":"875767","rise_and_fall":null,"name":"绿地控股","hot_rank_chg":0,"topic":null,"tag":{},"order":66},{"market":33,"code":"002472","rate":"868185","rise_and_fall":3.5912,"name":"双环传动","hot_rank_chg":0,"topic":null,"tag":{},"order":67},{"market":33,"code":"603169","rate":"863530","rise_and_fall":null,"name":"兰石重装","hot_rank_chg":0,"topic":null,"tag":{},"order":68},{"market":33,"code":"603893","rate":"858700","rise_and_fall":-3.1377,"name":"瑞芯微","hot_rank_chg":0,"topic":null,"tag":{},"order":69},{"market":33,"code":"603051","rate":"846249","rise_and_fall":3.8712,"name":"鹿山新材","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"4天2板"},"order":70},{"market":33,"code":"300017","rate":"842543","rise_and_fall":null,"name":"网宿科技","hot_rank_chg":0,"topic":null,"tag":{},"order":71},{"market":33,"code":"002364","rate":"838329","rise_and_fall":null,"name":"中恒电气","hot_rank_chg":0,"topic":null,"tag":{},"order":72},{"market":33,"code":"603986","rate":"834712","rise_and_fall":null,"name":"兆易创新","hot_rank_chg":0,"topic":null,"tag":{},"order":73},{"market":33,"code":"601138","rate":"816521","rise_and_fall":null,"name":"工业富联","hot_rank_chg":0,"topic":null,"tag":{},"order":74},{"market":33,"code":"002212","rate":"810432","rise_and_fall":null,"name":"天融信","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"2天1板"},"order":75},{"market":33,"code":"603696","rate":"809066","rise_and_fall":null,"name":"安记食品","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"首板涨停"},"order":76},{"market":33,"code":"601398","rate":"806697","rise_and_fall":null,"name":"工商银行","hot_rank_chg":0,"topic":null,"tag":{},"order":77},{"market":33,"code":"002463","rate":"805530","rise_and_fall":null,"name":"沪电股份","hot_rank_chg":0,"topic":null,"tag":{},"order":78},{"market":33,"code":"002693","rate":"804672","rise_and_fall":null,"name":"双成药业","hot_rank_chg":0,"topic":null,"tag":{},"order":79},{"market":33,"code":"000559","rate":"801311","rise_and_fall":null,"name":"万向钱潮","hot_rank_chg":0,"topic":null,"tag":{},"order":80},{"market":33,"code":"002366","rate":"779646","rise_and_fall":null,"name":"融发核电","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"首板涨停"},"order":81},{"market":33,"code":"605488","rate":"774783","rise_and_fall":null,"name":"福莱新材","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"2天1板"},"order":82},{"market":33,"code":"600206","rate":"774736","rise_and_fall":null,"name":"有研新材","hot_rank_chg":0,"topic":null,"tag":{},"order":83},{"market":33,"code":"600396","rate":"770229","rise_and_fall":null,"name":"华电辽能","hot_rank_chg":0,"topic":null,"tag":{},"order":84},{"market":33,"code":"688498","rate":"765653","rise_and_fall":null,"name":"源杰科技","hot_rank_chg":0,"topic":null,"tag":{},"order":85},{"market":33,"code":"000592","rate":"748748","rise_and_fall":null,"name":"平潭发展","hot_rank_chg":0,"topic":null,"tag":{},"order":86},{"market":33,"code":"002281","rate":"747017","rise_and_fall":null,"name":"光迅科技","hot_rank_chg":0,"topic":null,"tag":{},"order":87},{"market":33,"code":"600103","rate":"744057","rise_and_fall":-4.9451,"name":"青山纸业","hot_rank_chg":0,"topic":null,"tag":{},"order":88},{"market":33,"code":"600487","rate":"738028","rise_and_fall":null,"name":"亨通光电","hot_rank_chg":0,"topic":null,"tag":{},"order":89},{"market":33,"code":"600584","rate":"731741","rise_and_fall":null,"name":"长电科技","hot_rank_chg":0,"topic":null,"tag":{},"order":90},{"market":33,"code":"002579","rate":"730126","rise_and_fall":null,"name":"中京电子","hot_rank_chg":0,"topic":null,"tag":{},"order":91},{"market":33,"code":"002050","rate":"724985","rise_and_fall":null,"name":"三花智控","hot_rank_chg":0,"topic":null,"tag":{},"order":92},{"market":33,"code":"000858","rate":"719163","rise_and_fall":null,"name":"五粮液","hot_rank_chg":0,"topic":null,"tag":{},"order":93},{"market":33,"code":"000818","rate":"718869","rise_and_fall":null,"name":"航锦科技","hot_rank_chg":0,"topic":null,"tag":{},"order":94},{"market":33,"code":"603777","rate":"711553","rise_and_fall":null,"name":"来伊份","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"2天2板"},"order":95},{"market":33,"code":"300369","rate":"707167","rise_and_fall":-2.7517,"name":"绿盟科技","hot_rank_chg":0,"topic":null,"tag":{},"order":96},{"market":33,"code":"003026","rate":"706632","rise_and_fall":null,"name":"中晶科技","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"首板涨停"},"order":97},{"market":33,"code":"603316","rate":"706300","rise_and_fall":-5.314,"name":"诚邦股份","hot_rank_chg":0,"topic":null,"tag":{},"order":98},{"market":33,"code":"300674","rate":"702342","rise_and_fall":null,"name":"宇信科技","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"2天1板"},"order":99},{"market":33,"code":"600571","rate":"699559","rise_and_fall":null,"name":"信雅达","hot_rank_chg":0,"topic":null,"tag":{"popularity_tag":"2天1板"},"order":100}]}}
+{
+ "status_code": 0,
+ "data": {
+  "stock_list": [
+   {
+    "market": 33,
+    "code": "002086",
+    "rate": "7543187",
+    "rise_and_fall": 9.9711,
+    "name": "东方海洋",
+    "analyse": "1、据2026年8月26日半年报，公司海洋事业部加工业务凸显规模化、标准化、高精化优势，养殖业务突出无公害、高品质、安全性高特点，已拥有适合海参养殖国家一类水质标准的海域面积4.85万亩。\n2、据2026年8月26日半年报，公司大健康事业部在免疫技术平台、质谱技术平台、分子技术平台及第三方医学检验实验室等四大平台持续发展。\n3、据2026年12月24日公告，公司股票于12月22日、23日连续2个交易日收盘价格涨幅偏离值累计超过20%，经自查不存在应披露而未披露的重大事项。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "预制菜",
+      "幽门螺杆菌概念"
+     ],
+     "popularity_tag": "持续上榜"
+    },
+    "order": 1,
+    "analyse_title": "海洋养殖+水产加工+大健康"
+   },
+   {
+    "market": 33,
+    "code": "002242",
+    "rate": "5876474",
+    "rise_and_fall": -9.9919,
+    "name": "九阳股份",
+    "analyse": "1、据同花顺iFinD数据，九阳股份此前5个交易日累计上涨15.72%，此前20个交易日累计涨跌幅为-3.97%，今年以来累计上涨231.10%。\n2、据2026年11月26日公告，截至2026年11月24日，公司滚动市盈率404.9、静态市盈率227.32、市净率8.3，显著高于同行业可比上市公司平均水平。\n3、据证券时报网，12月23日九阳股份龙虎榜数据显示，深股通净卖出2192.00万元，营业部席位合计净买入2.81亿元。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "净水概念",
+      "家用电器"
+     ],
+     "popularity_tag": "2天1板"
+    },
+    "order": 2,
+    "analyse_title": "估值高位回调+龙虎榜净买入"
+   },
+   {
+    "market": 33,
+    "code": "000158",
+    "rate": "5550991",
+    "rise_and_fall": -5.0489,
+    "name": "常山北明",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "华为昇腾",
+      "华为盘古"
+     ],
+     "popularity_tag": "持续上榜"
+    },
+    "order": 3
+   },
+   {
+    "market": 33,
+    "code": "002467",
+    "rate": "5380235",
+    "rise_and_fall": 5.9172,
+    "name": "二六三",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "云办公",
+      "Web3.0"
+     ],
+     "popularity_tag": "持续上榜"
+    },
+    "order": 4
+   },
+   {
+    "market": 33,
+    "code": "002368",
+    "rate": "4377284",
+    "rise_and_fall": 3.5948,
+    "name": "太极股份",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "DRG/DIP",
+      "财税数字化"
+     ],
+     "popularity_tag": "6天3板"
+    },
+    "order": 5
+   },
+   {
+    "market": 33,
+    "code": "002017",
+    "rate": "3633764",
+    "rise_and_fall": 10.0105,
+    "name": "东信和平",
+    "analyse": "行业原因：\n据12月23日科创板日报报道，网络安全巨头派拓网络正处于满负荷运转状态，其事件响应部门日均接到超过50个涉及AI工具黑客攻击的求助电话。公司旗下Unit 42预警，2026全年事件响应案例量有望较2025年增超30%，其中约三分之二额外工时来自AI驱动攻击。\n公司原因：\n1、据2026年12月14日互动易，公司主营业务为智能卡和数字身份安全业务，目前未形成后量子密码领域相关收入；据2026年12月11日股票交易异常波动公告，公司关注到近期市场对“后量子密码”概念关注度较高，截至目前尚未产生后量子密码领域相关收入，主营业务及基本面未发生重大变化。\n2、据2026年8月22日半年报，公司主营智能卡和数字身份安全业务，已面向全球800多家客户提供产品及解决方案，为国家级制造业单项冠军企业。\n3、据2024年4月26日互动易，公司是中国电科旗下数字身份安全领域的上市公司和产业平台，最终控制人为中国电子科技集团有限公司。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "电子身份证",
+      "跨境支付(CIPS)"
+     ],
+     "popularity_tag": "2天2板"
+    },
+    "order": 6,
+    "analyse_title": "后量子密码+数字身份安全+央企"
+   },
+   {
+    "market": 33,
+    "code": "300308",
+    "rate": "3485687",
+    "rise_and_fall": 0.471,
+    "name": "中际旭创",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "共封装光学(CPO)",
+      "F5G概念"
+     ]
+    },
+    "order": 7
+   },
+   {
+    "market": 33,
+    "code": "002642",
+    "rate": "3376508",
+    "rise_and_fall": 3.9588,
+    "name": "荣联科技",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "华为鲲鹏",
+      "数据安全"
+     ]
+    },
+    "order": 8
+   },
+   {
+    "market": 33,
+    "code": "002583",
+    "rate": "3115885",
+    "rise_and_fall": -2.8746,
+    "name": "海能达",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "量子科技",
+      "卫星导航"
+     ],
+     "popularity_tag": "6天3板"
+    },
+    "order": 9
+   },
+   {
+    "market": 33,
+    "code": "002268",
+    "rate": "2838031",
+    "rise_and_fall": 0.8544,
+    "name": "电科网安",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "数字货币",
+      "跨境支付(CIPS)"
+     ],
+     "popularity_tag": "持续上榜"
+    },
+    "order": 10
+   },
+   {
+    "market": 17,
+    "code": "688836",
+    "rate": "2603446",
+    "rise_and_fall": 8.2658,
+    "name": "宇树科技",
+    "hot_rank_chg": 1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "人形机器人",
+      "科创次新股"
+     ]
+    },
+    "order": 11
+   },
+   {
+    "market": 33,
+    "code": "000795",
+    "rate": "2587980",
+    "rise_and_fall": 5.2527,
+    "name": "英洛华",
+    "hot_rank_chg": -1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "稀土永磁",
+      "小金属概念"
+     ],
+     "popularity_tag": "3天2板"
+    },
+    "order": 12
+   },
+   {
+    "market": 33,
+    "code": "300502",
+    "rate": "2524001",
+    "rise_and_fall": -1.0095,
+    "name": "新易盛",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "共封装光学(CPO)",
+      "5G"
+     ]
+    },
+    "order": 13
+   },
+   {
+    "market": 33,
+    "code": "000888",
+    "rate": "2466823",
+    "rise_and_fall": 1.3729,
+    "name": "峨眉山A",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "冰雪产业",
+      "啤酒概念"
+     ]
+    },
+    "order": 14
+   },
+   {
+    "market": 33,
+    "code": "002724",
+    "rate": "2421678",
+    "rise_and_fall": 10.0,
+    "name": "海洋王",
+    "analyse": "1、据2026年11月26日互动易，公司携带绿色、智慧照明解决方案参加珠海航展；船用、港口码头专业照明业务发展成熟，产品面向海上作业平台、港口码头、海洋工程装备等近海工业场景配套。\n2、据2026年11月26日互动易，公司自2013年起深耕非洲市场，先后落地电厂、路桥、港口、矿山冶炼、石油钻井及炼油炼化等多个重点项目，下一步继续加大非洲市场投入。\n3、据2026年12月3日互动易，公司澄清特种照明技术应用于工业照明场景，与半导体光刻机领域的光子聚焦、光源制程不属于同一概念，不涉及光刻机光源相关业务，亦未开展2nm、1nm光束聚焦技术研发。\n4、据中证报2026年10月27日报道，2027年为羊年，近期部分A股名称中带有“羊、洋、阳”的个股频频异动，公司因名称含“洋”被市场归入“羊”字辈炒作。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "军工",
+      "无人机"
+     ],
+     "popularity_tag": "6天4板"
+    },
+    "order": 15,
+    "analyse_title": "专业照明+海洋工程照明+珠海航展+“羊”字辈"
+   },
+   {
+    "market": 17,
+    "code": "600410",
+    "rate": "2378055",
+    "rise_and_fall": -3.928,
+    "name": "华胜天成",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "华为鲲鹏",
+      "网络安全"
+     ]
+    },
+    "order": 16
+   },
+   {
+    "market": 33,
+    "code": "000721",
+    "rate": "2314168",
+    "rise_and_fall": -6.2008,
+    "name": "西安饮食",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "预制菜",
+      "职业教育"
+     ],
+     "popularity_tag": "14天7板"
+    },
+    "order": 17
+   },
+   {
+    "market": 33,
+    "code": "000573",
+    "rate": "2311302",
+    "rise_and_fall": 9.037,
+    "name": "粤宏远A",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "广东自贸区",
+      "粤港澳大湾区"
+     ],
+     "popularity_tag": "6天5板"
+    },
+    "order": 18
+   },
+   {
+    "market": 33,
+    "code": "002104",
+    "rate": "2307652",
+    "rise_and_fall": 10.0,
+    "name": "恒宝股份",
+    "analyse": "行业原因：\n据12月23日科创板日报报道，网络安全巨头派拓网络正处于满负荷运转状态，其事件响应部门日均接到超过50个涉及AI工具黑客攻击的求助电话。公司旗下Unit 42预警，2026全年事件响应案例量有望较2025年增超30%，其中约三分之二额外工时来自AI驱动攻击。\n公司原因：\n1、据2026年12月22日媒体报道，阿里云公布后量子迁移规划，分阶段推进公网传输、数字签名和身份认证等环节密码体系升级；据2025年半年报，公司设立密码学团队专注国密与量子安全算法研究，已实现量子SIM产品规模化商用，并完成抗量子密码算法与国密算法融合的国产芯片架构研发适配及试点。\n2、据2026年12月21日公司官微，公司全系列eSIM产品通过GSMA eSA认证，成为国内首家基于28nm工艺安全芯片实现消费级、工业级、车规级全系列eSIM产品通过该认证的厂商。\n3、据2026年8月29日半年报，公司持续加大央行数字货币核心赛道研发投入，已搭建覆盖发行、支付、收单、AI智能支付的全链路产品体系，报告期内中标某系统性重要银行数字人民币硬钱包发行管理系统项目。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "电子身份证",
+      "数字货币"
+     ],
+     "popularity_tag": "4天3板"
+    },
+    "order": 19,
+    "analyse_title": "量子安全+eSIM+数字货币"
+   },
+   {
+    "market": 33,
+    "code": "002969",
+    "rate": "2224726",
+    "rise_and_fall": 9.9581,
+    "name": "嘉美包装",
+    "analyse": "1、据21财经，12月23日，嘉美包装一字涨停。消息面上，12月22日，京东集团发布《关于助力追觅科技纾困发展的声明》，正式宣布决定向追觅科技注资，帮助企业走出阶段性资金困境、恢复经营连续性。针对股价异动及关联交易情况，嘉美包装公司接线工作人员表示，公司经营一切正常，公司股价波动可能跟相关新闻报道的实控人情况有关系，目前不存在应披露未披露事项。关于关联交易情况，公司在定期报告中进行了披露。\n2、据2026年8月26日半年度报告，公司控股股东已变更为逐越鸿智，实际控制人变更为俞浩先生，逐越鸿智由追觅科技创始人俞浩控制。\n3、据2026年8月26日半年度报告，公司三片罐在饮料用金属包装市场占有率约20%，位居行业头部，并拥有全国最大之一的第三方饮料代工灌装产能。\n4、据2026年10月27日三季报，公司前三季度营收20.75亿元，同比增长1.76%；归母净利润7597.14万元，同比增长94.00%。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "海峡两岸",
+      "2026中报预增"
+     ],
+     "popularity_tag": "2天2板"
+    },
+    "order": 20,
+    "analyse_title": "京东注资追觅+实控人俞浩+金属包装+饮料灌装"
+   },
+   {
+    "market": 33,
+    "code": "000678",
+    "rate": "2167089",
+    "rise_and_fall": 1.3492,
+    "name": "襄阳轴承",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "减速器",
+      "农机"
+     ]
+    },
+    "order": 21
+   },
+   {
+    "market": 33,
+    "code": "002131",
+    "rate": "1893130",
+    "rise_and_fall": 1.8223,
+    "name": "利欧股份",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "小红书概念",
+      "快手概念"
+     ]
+    },
+    "order": 22
+   },
+   {
+    "market": 17,
+    "code": "601360",
+    "rate": "1865042",
+    "rise_and_fall": 5.711,
+    "name": "三六零",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "国产操作系统",
+      "数据安全"
+     ]
+    },
+    "order": 23
+   },
+   {
+    "market": 17,
+    "code": "603667",
+    "rate": "1837487",
+    "rise_and_fall": 8.4355,
+    "name": "五洲新春",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "减速器",
+      "人形机器人"
+     ]
+    },
+    "order": 24
+   },
+   {
+    "market": 33,
+    "code": "000525",
+    "rate": "1722786",
+    "rise_and_fall": 1.528,
+    "name": "红太阳",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "草甘膦",
+      "NMN概念"
+     ],
+     "popularity_tag": "4天2板"
+    },
+    "order": 25
+   },
+   {
+    "market": 33,
+    "code": "002197",
+    "rate": "1687155",
+    "rise_and_fall": -0.9259,
+    "name": "证通电子",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "数字水印",
+      "网络安全"
+     ],
+     "popularity_tag": "2天1板"
+    },
+    "order": 26
+   },
+   {
+    "market": 33,
+    "code": "002384",
+    "rate": "1656677",
+    "rise_and_fall": -0.0594,
+    "name": "东山精密",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "共封装光学(CPO)",
+      "光纤概念"
+     ]
+    },
+    "order": 27
+   },
+   {
+    "market": 33,
+    "code": "000555",
+    "rate": "1597717",
+    "rise_and_fall": 3.7936,
+    "name": "神州信息",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "数字货币",
+      "跨境支付(CIPS)"
+     ]
+    },
+    "order": 28
+   },
+   {
+    "market": 33,
+    "code": "002432",
+    "rate": "1573481",
+    "rise_and_fall": -1.0737,
+    "name": "九安医疗",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "血氧仪",
+      "智能穿戴"
+     ]
+    },
+    "order": 29
+   },
+   {
+    "market": 17,
+    "code": "600797",
+    "rate": "1507966",
+    "rise_and_fall": -5.569,
+    "name": "浙大网新",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "华为鲲鹏",
+      "华为昇腾"
+     ]
+    },
+    "order": 30
+   },
+   {
+    "market": 33,
+    "code": "002696",
+    "rate": "1471926",
+    "rise_and_fall": 3.2335,
+    "name": "百洋股份",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "预制菜",
+      "乡村振兴"
+     ],
+     "popularity_tag": "2天1板"
+    },
+    "order": 31
+   },
+   {
+    "market": 33,
+    "code": "300674",
+    "rate": "1469043",
+    "rise_and_fall": 15.5216,
+    "name": "宇信科技",
+    "hot_rank_chg": 1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "数字货币",
+      "财税数字化"
+     ]
+    },
+    "order": 32
+   },
+   {
+    "market": 17,
+    "code": "603696",
+    "rate": "1456767",
+    "rise_and_fall": -1.8494,
+    "name": "安记食品",
+    "hot_rank_chg": -1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "海峡两岸",
+      "融资融券"
+     ],
+     "popularity_tag": "3天2板"
+    },
+    "order": 33
+   },
+   {
+    "market": 17,
+    "code": "600376",
+    "rate": "1454544",
+    "rise_and_fall": 9.8976,
+    "name": "首开股份",
+    "analyse": "1、据2026年12月24日财闻报道，宇树科技G1-D双臂人形机器人落地汽配工厂；据2026年12月16日澎湃新闻报道，公司控股子公司盈信公司通过投资金石成长基金间接持有宇树科技股权，公司称间接持股比例很低，对基金决策运作无控制力和影响力。\n2、据2026年12月10日公告，公司拟面向专业投资者非公开发行公司债券，票面总额不超过188亿元，募集资金用于偿还到期、回售或赎回的公司债券及阶段性补充流动资金，该议案尚需股东会审议。\n3、据2026年4月23日年报，公司控股股东首开集团为北京市属重要企业，主体信用评级保持AAA级，公司实控人为北京市国资委。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "物业管理",
+      "租售同权"
+     ],
+     "popularity_tag": "9天5板"
+    },
+    "order": 34,
+    "analyse_title": "宇树机器人+间接持股宇树+公司债融资+北京国资"
+   },
+   {
+    "market": 33,
+    "code": "300394",
+    "rate": "1435702",
+    "rise_and_fall": -2.861,
+    "name": "天孚通信",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "共封装光学(CPO)",
+      "光纤概念"
+     ]
+    },
+    "order": 35
+   },
+   {
+    "market": 33,
+    "code": "002472",
+    "rate": "1383946",
+    "rise_and_fall": 9.9942,
+    "name": "双环传动",
+    "analyse": "行业原因：\n1、12月18日，工信部等九部门印发《国家人形机器人产业标准体系建设指南》，我国首次从国家层面系统构建人形机器人标准体系。\n2、据华创证券12月21日研报，OpenAI发布Skydive、OptimusV3最新视频有望近期发布，系列催化有望带动机器人产业链上行。\n公司原因：\n1、据2026年12月10日投资者关系管理信息，公司RV减速机已是国内机器人高精密减速机头部配套厂商，谐波减速机2020年实现批量化生产，准双曲面机器人小臂已实现批量应用。\n2、据2026年10月29日投资者关系管理信息，环动科技终止分拆后公司在集团层面设立机器人赛道专属销售团队，具备RV、谐波、行星、单级摆线等多种减速器技术形态，可提供零件、减速机、机电模组等产品形态。\n3、据2026年8月26日半年报，公司已进入高精密齿轮制造领域国际市场的第一梯队，客户包含全球领先电动车制造企业、丰田、大众、比亚迪等。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "减速器",
+      "机器人概念"
+     ],
+     "popularity_tag": "首板涨停"
+    },
+    "order": 36,
+    "analyse_title": "机器人减速器+RV减速机+新能源齿轮"
+   },
+   {
+    "market": 33,
+    "code": "000592",
+    "rate": "1351020",
+    "rise_and_fall": 0.146,
+    "name": "平潭发展",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "福建自贸区",
+      "海峡两岸"
+     ]
+    },
+    "order": 37
+   },
+   {
+    "market": 17,
+    "code": "688017",
+    "rate": "1349037",
+    "rise_and_fall": 13.5312,
+    "name": "绿的谐波",
+    "hot_rank_chg": 2,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "人形机器人",
+      "减速器"
+     ]
+    },
+    "order": 38
+   },
+   {
+    "market": 33,
+    "code": "002685",
+    "rate": "1346548",
+    "rise_and_fall": -2.0802,
+    "name": "华东重机",
+    "hot_rank_chg": -1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "新型工业化",
+      "传感器"
+     ]
+    },
+    "order": 39
+   },
+   {
+    "market": 33,
+    "code": "002045",
+    "rate": "1329273",
+    "rise_and_fall": -3.6667,
+    "name": "国光电器",
+    "hot_rank_chg": -1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "智能音箱",
+      "元宇宙"
+     ],
+     "popularity_tag": "7天4板"
+    },
+    "order": 40
+   },
+   {
+    "market": 33,
+    "code": "002050",
+    "rate": "1294864",
+    "rise_and_fall": 5.0117,
+    "name": "三花智控",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "人形机器人",
+      "汽车热管理"
+     ]
+    },
+    "order": 41
+   },
+   {
+    "market": 17,
+    "code": "603122",
+    "rate": "1291407",
+    "rise_and_fall": 10.0365,
+    "name": "合富中国",
+    "analyse": "1、据2026年12月23日中国新闻网报道，国台办表示两岸服务业优势互补，鼓励在健康等现代服务业领域深度合作；据2026年12月2日投资者关系活动记录表，公司持续搭建两岸及全国的医疗资源平台，积累两岸乃至美国等丰富的专家资源。\n2、据2026年11月16日投资者关系活动记录表，公司AI产品聚焦专科医生辅助诊疗场景，采用医院本地部署模式，数据不出院；据2026年8月26日半年度报告，公司创新推出“ACME极致赋能”服务体系，涵盖AI诊疗辅助智能体、决策分析一体化平台等，该业务为非集采项目、毛利率高于集约化业务。\n3、据2026年12月10日公告，公司2026年1-11月累计合并营业收入61,222.05万元，同比降幅较1-10月的6.60%收窄至2.54%。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "海峡两岸",
+      "猴痘概念"
+     ],
+     "popularity_tag": "2天2板"
+    },
+    "order": 42,
+    "analyse_title": "两岸医疗+AI医疗+医药流通"
+   },
+   {
+    "market": 33,
+    "code": "000066",
+    "rate": "1256983",
+    "rise_and_fall": 0.4651,
+    "name": "中国长城",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "量子科技",
+      "国产操作系统"
+     ]
+    },
+    "order": 43
+   },
+   {
+    "market": 33,
+    "code": "000559",
+    "rate": "1233294",
+    "rise_and_fall": 7.6724,
+    "name": "万向钱潮",
+    "hot_rank_chg": 2,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "人形机器人",
+      "机器人概念"
+     ]
+    },
+    "order": 44
+   },
+   {
+    "market": 33,
+    "code": "000700",
+    "rate": "1232164",
+    "rise_and_fall": 10.0,
+    "name": "模塑科技",
+    "analyse": "行业原因：\n1、12月18日，工信部等九部门印发《国家人形机器人产业标准体系建设指南》，我国首次从国家层面系统构建人形机器人标准体系。\n2、据华创证券12月21日研报，OpenAI发布Skydive、OptimusV3最新视频有望近期发布，系列催化有望带动机器人产业链上行。\n公司原因：\n1、据2026年12月3日互动易，公司依托汽车外饰件领域模具开发、大型注塑、表面处理等工艺能力及客户资源，人形机器人外覆盖件已实现少量供货，相关收入占整体营业收入比重不足0.1%。\n2、据2026年12月15日投资者活动关系记录表，机器人事业部按国内、国外分组统一管理，坚持聚焦头部客户策略；注塑设备与汽车外饰件产线高度通用，未来切换生产只需更换模具、补充自动化工装，不需要大规模新购设备。\n3、据2026年9月22日投资者关系活动记录表，公司主营汽车保险杠等汽车外饰系统零部件，年汽车保险杠生产能力超600万套含参股公司，在无锡、上海、沈阳、武汉、烟台、墨西哥设有生产基地。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 2,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "人形机器人",
+      "华为汽车"
+     ],
+     "popularity_tag": "首板涨停"
+    },
+    "order": 45,
+    "analyse_title": "人形机器人+机器人外覆盖件+汽车外饰件"
+   },
+   {
+    "market": 33,
+    "code": "002261",
+    "rate": "1230367",
+    "rise_and_fall": -2.7082,
+    "name": "拓维信息",
+    "hot_rank_chg": -1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "华为盘古",
+      "华为昇腾"
+     ]
+    },
+    "order": 46
+   },
+   {
+    "market": 17,
+    "code": "605179",
+    "rate": "1226875",
+    "rise_and_fall": -6.8864,
+    "name": "一鸣食品",
+    "hot_rank_chg": -3,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "乳业",
+      "三胎概念"
+     ]
+    },
+    "order": 47
+   },
+   {
+    "market": 33,
+    "code": "002212",
+    "rate": "1218636",
+    "rise_and_fall": 10.0,
+    "name": "天融信",
+    "analyse": "行业原因：\n据12月23日科创板日报报道，网络安全巨头派拓网络（Palo Alto Networks）正处于满负荷运转状态，其事件响应部门日均接到超过50个涉及AI工具黑客攻击的求助电话。公司旗下Unit 42预警，2026全年事件响应案例量有望较2025年增超30%，其中约三分之二额外工时来自AI驱动攻击。\n公司原因：\n1、据2026年12月23日投资者关系活动记录表，公司于12月23日接受13家机构调研，介绍AI安全已布局AI赋能安全与AI自身安全两大方向，推出多款智能体安全产品，自研“天问大模型”，智算云为第二增长曲线。\n2、据证券时报网2026年12月23日报道，公司在电信、金融等行业已与客户共同开展后量子密码迁移基础性工作，部分后量子密码算法已应用于VPN、服务器密码机等产品并完成原型验证，目前暂未形成相关产品收入。\n3、据2026年12月24日投资者关系活动记录表，公司防火墙连续26年市占第一，是国内自研产品线最全的网安厂商，核心业务为网络安全与智算云。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "电子身份证",
+      "财税数字化"
+     ],
+     "popularity_tag": "首板涨停"
+    },
+    "order": 48,
+    "analyse_title": "AI安全+后量子密码+智算云"
+   },
+   {
+    "market": 17,
+    "code": "600467",
+    "rate": "1173692",
+    "rise_and_fall": -1.7751,
+    "name": "好当家",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "中韩自贸区",
+      "预制菜"
+     ],
+     "popularity_tag": "2天1板"
+    },
+    "order": 49
+   },
+   {
+    "market": 17,
+    "code": "603232",
+    "rate": "1169058",
+    "rise_and_fall": 5.8657,
+    "name": "格尔软件",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "电子身份证",
+      "数字货币"
+     ]
+    },
+    "order": 50
+   },
+   {
+    "market": 33,
+    "code": "002101",
+    "rate": "1145380",
+    "rise_and_fall": 9.9886,
+    "name": "广东鸿图",
+    "analyse": "行业原因：\n1、12月18日，工信部等九部门印发《国家人形机器人产业标准体系建设指南》，我国首次从国家层面系统构建人形机器人标准体系。\n2、据华创证券12月21日研报，OpenAI发布Skydive、OptimusV3最新视频有望近期发布，系列催化有望带动机器人产业链上行。\n公司原因：\n1、据2026年6月5日互动易，公司依托轻量化铝、镁合金精密成形技术优势，面向机器人关节模组壳体、外壳等精密结构件，持续为客户提供同步工程和产品制造服务。\n2、据2026年11月5日分析师会议，公司关节模组采用自投产线和合资合作方式，预计明年进入投产阶段；低空飞行器业务近期在知名无人机平台化产品项目取得订单突破。\n3、据2026年12月9日公告，公司拟参与投资设立粤科先进智造创新基金，总规模30亿元，重点支持智能制造、具身智能、低空经济等战略性新兴产业项目。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 2,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "两轮车",
+      "一体化压铸"
+     ],
+     "popularity_tag": "3天3板"
+    },
+    "order": 51,
+    "analyse_title": "机器人关节模组壳体+低空经济+创新基金"
+   },
+   {
+    "market": 33,
+    "code": "002584",
+    "rate": "1139544",
+    "rise_and_fall": 3.4689,
+    "name": "西陇科学",
+    "hot_rank_chg": -1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "光刻胶",
+      "氟化工概念"
+     ],
+     "popularity_tag": "2天1板"
+    },
+    "order": 52
+   },
+   {
+    "market": 33,
+    "code": "002119",
+    "rate": "1116587",
+    "rise_and_fall": -2.3451,
+    "name": "康强电子",
+    "hot_rank_chg": -1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "先进封装",
+      "存储芯片"
+     ]
+    },
+    "order": 53
+   },
+   {
+    "market": 17,
+    "code": "688825",
+    "rate": "1113938",
+    "rise_and_fall": 0.5105,
+    "name": "长鑫科技",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "国家大基金持股",
+      "存储芯片"
+     ]
+    },
+    "order": 54
+   },
+   {
+    "market": 33,
+    "code": "300058",
+    "rate": "1095348",
+    "rise_and_fall": 0.5622,
+    "name": "蓝色光标",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "快手概念",
+      "小红书概念"
+     ]
+    },
+    "order": 55
+   },
+   {
+    "market": 17,
+    "code": "603080",
+    "rate": "1088835",
+    "rise_and_fall": 2.4144,
+    "name": "新疆火炬",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "天然气",
+      "氢能源"
+     ],
+     "popularity_tag": "4天2板"
+    },
+    "order": 56
+   },
+   {
+    "market": 17,
+    "code": "600606",
+    "rate": "1085309",
+    "rise_and_fall": 7.3171,
+    "name": "绿地控股",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "特色小镇",
+      "物业管理"
+     ]
+    },
+    "order": 57
+   },
+   {
+    "market": 22,
+    "code": "603360",
+    "rate": "1069112",
+    "rise_and_fall": 1.9459,
+    "name": "ST百傲",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "光刻机",
+      "芯片概念"
+     ]
+    },
+    "order": 58
+   },
+   {
+    "market": 33,
+    "code": "300433",
+    "rate": "1068435",
+    "rise_and_fall": 6.9719,
+    "name": "蓝思科技",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "同花顺果指数",
+      "AI手机"
+     ]
+    },
+    "order": 59
+   },
+   {
+    "market": 33,
+    "code": "003040",
+    "rate": "1052628",
+    "rise_and_fall": 10.0083,
+    "name": "楚天龙",
+    "analyse": "行业原因：\n据12月23日科创板日报报道，网络安全巨头派拓网络（Palo Alto Networks）正处于满负荷运转状态，其事件响应部门日均接到超过50个涉及AI工具黑客攻击的求助电话。公司旗下Unit 42预警，2026全年事件响应案例量有望较2025年增超30%，其中约三分之二额外工时来自AI驱动攻击。\n公司原因：\n1、据2026年12月11日互动易，公司推动国密算法、区块链、量子加密等前沿技术在嵌入式安全产品、数字人民币相关产品及智慧政务解决方案中的创新融合与落地应用。\n2、据2026年9月15日业绩说明会，公司提供数字人民币支付、智能合约、营销服务、自动分账等全栈产品，并中标某二层运营机构省分行2026年度数字人民币营销活动项目。\n3、据2026年9月15日业绩说明会，公司是中国联通eSIM电信卡入围供应商，已成为中国移动eSIM终端生态联盟、中国电信eSIM产业共创合作伙伴成员单位。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 2,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "电子身份证",
+      "数字货币"
+     ],
+     "popularity_tag": "首板涨停"
+    },
+    "order": 60,
+    "analyse_title": "量子加密+数字人民币+eSIM"
+   },
+   {
+    "market": 17,
+    "code": "600839",
+    "rate": "1031155",
+    "rise_and_fall": -2.2913,
+    "name": "四川长虹",
+    "hot_rank_chg": 2,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "华为欧拉",
+      "财税数字化"
+     ]
+    },
+    "order": 61
+   },
+   {
+    "market": 33,
+    "code": "002889",
+    "rate": "1028493",
+    "rise_and_fall": 1.5235,
+    "name": "东方嘉盛",
+    "hot_rank_chg": -1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "光刻机",
+      "特斯拉概念"
+     ],
+     "popularity_tag": "2天1板"
+    },
+    "order": 62
+   },
+   {
+    "market": 17,
+    "code": "600111",
+    "rate": "1026014",
+    "rise_and_fall": -1.0259,
+    "name": "北方稀土",
+    "hot_rank_chg": -3,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "稀土永磁",
+      "小金属概念"
+     ]
+    },
+    "order": 63
+   },
+   {
+    "market": 33,
+    "code": "002164",
+    "rate": "1019876",
+    "rise_and_fall": 9.9957,
+    "name": "宁波东力",
+    "analyse": "行业原因：\n1、12月18日，工信部等九部门印发《国家人形机器人产业标准体系建设指南》，我国首次从国家层面系统构建人形机器人标准体系。\n2、据华创证券12月21日研报，OpenAI发布Skydive、OptimusV3最新视频有望近期发布，系列催化有望带动机器人产业链上行。\n公司原因：\n1、据2026年12月9日投资者关系活动记录表，公司精密减速器聚焦具身智能及工业自动化装备赛道，布局谐波减速器、精密行星减速器两大产品，现阶段产品良率已改善至较优水平，交付规模稳步扩大。\n2、据2026年11月27日投资者关系活动记录表，公司于2025年12月23日与尼得科签署战略合作协议，成为其机器人核心零部件独家合作伙伴，依托合作对标行业标杆工艺标准与检测体系开展产品开发及验证。\n3、据2026年12月18日公告，控股股东东力控股增持计划实施完成，2026年10月8日至12月16日累计增持10,366,666股，占总股本1.95%，增持金额约1.45亿元。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "减速器",
+      "人形机器人"
+     ],
+     "popularity_tag": "首板涨停"
+    },
+    "order": 64,
+    "analyse_title": "精密减速器+人形机器人+尼得科合作"
+   },
+   {
+    "market": 33,
+    "code": "000796",
+    "rate": "1004278",
+    "rise_and_fall": -1.7632,
+    "name": "凯撒旅业",
+    "hot_rank_chg": -1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "免税店",
+      "海南自贸区"
+     ],
+     "popularity_tag": "5天3板"
+    },
+    "order": 65
+   },
+   {
+    "market": 17,
+    "code": "601005",
+    "rate": "987837",
+    "rise_and_fall": 10.3093,
+    "name": "重庆钢铁",
+    "hot_rank_chg": 1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "特钢概念",
+      "国企改革"
+     ]
+    },
+    "order": 66
+   },
+   {
+    "market": 33,
+    "code": "003043",
+    "rate": "981445",
+    "rise_and_fall": 7.756,
+    "name": "华亚智能",
+    "hot_rank_chg": -1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "光刻机",
+      "芯片概念"
+     ],
+     "popularity_tag": "2天1板"
+    },
+    "order": 67
+   },
+   {
+    "market": 33,
+    "code": "002172",
+    "rate": "970406",
+    "rise_and_fall": 10.1031,
+    "name": "澳洋健康",
+    "analyse": "1、据2026年12月23日上海证券报报道，马斯克称Neuralink视觉脑机接口产品“盲视”已为首例人体植入做好准备，待FDA批准；据2026年5月10日公司官微，下属港城康复医院首家“脑机接口智能康复病房”于5月8日揭牌启用。\n2、据2026年8月18日半年报，公司以医疗服务、医药流通为核心业务，拥有约32000平方米标准化药品库房，互联网药房配套供货业务增长良好。\n3、据2026年11月14日公告，张家港悦升科技持有公司20%股份并成为控股股东，实际控制人为张家港经开区管委会。\n4、据中证报10月27日报道，近几年，每到四季度，市场经常掀起一波生肖行情。2027年为羊年，最近部分A股名称中带有“羊、洋、阳”的个股频频异动。 \n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "高压氧舱",
+      "毛发医疗"
+     ],
+     "popularity_tag": "首板涨停"
+    },
+    "order": 68,
+    "analyse_title": "脑机接口+医疗服务+国资控股+“羊”字辈"
+   },
+   {
+    "market": 33,
+    "code": "002708",
+    "rate": "964545",
+    "rise_and_fall": 9.9851,
+    "name": "光洋股份",
+    "analyse": "行业原因：\n1、12月18日，工信部等九部门印发《国家人形机器人产业标准体系建设指南》，我国首次从国家层面系统构建人形机器人标准体系。\n2、据华创证券12月21日研报，OpenAI发布Skydive、OptimusV3最新视频有望近期发布，系列催化有望带动机器人产业链上行。\n公司原因：\n1、据2026年12月22日上海证券报报道，公司董事长李树华表示机器人、智能穿戴设备尤其是智能眼镜是公司看好的产业方向，希望在机器人、智能穿戴等领域与郑州相关企业寻求合作。\n2、据2026年11月1日投资者关系活动记录表，公司已形成机器人专用轴承、关节模组、整机制造三层业务体系，与逐际动力联合开发项目已开始首样组装，与卓誉合作关节模组项目正在推进，玄创机器人整机代工项目已完成首台组装下线。\n3、据2026年12月2日股票交易异常波动公告，公司交叉滚子轴承、四点接触球轴承、滚针轴承等产品可应用于机器人旋转关节模组和线性关节模组领域，目前机器人零部件业务尚处于市场拓展阶段，前三季度该业务营收占比仅1.06%，且尚未实现盈利。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": -1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "减速器",
+      "人形机器人"
+     ],
+     "popularity_tag": "首板涨停"
+    },
+    "order": 69,
+    "analyse_title": "人形机器人+机器人轴承+关节模组"
+   },
+   {
+    "market": 33,
+    "code": "002747",
+    "rate": "929413",
+    "rise_and_fall": 7.0015,
+    "name": "埃斯顿",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "人形机器人",
+      "工业母机"
+     ]
+    },
+    "order": 70
+   },
+   {
+    "market": 17,
+    "code": "603893",
+    "rate": "917745",
+    "rise_and_fall": 3.5176,
+    "name": "瑞芯微",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "智能音箱",
+      "AI眼镜"
+     ]
+    },
+    "order": 71
+   },
+   {
+    "market": 33,
+    "code": "300608",
+    "rate": "916926",
+    "rise_and_fall": 11.8581,
+    "name": "思特奇",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "Web3.0",
+      "华为欧拉"
+     ]
+    },
+    "order": 72
+   },
+   {
+    "market": 17,
+    "code": "600171",
+    "rate": "901085",
+    "rise_and_fall": -5.1953,
+    "name": "上海贝岭",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "MCU芯片",
+      "汽车芯片"
+     ]
+    },
+    "order": 73
+   },
+   {
+    "market": 33,
+    "code": "002918",
+    "rate": "888168",
+    "rise_and_fall": -3.7886,
+    "name": "蒙娜丽莎",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "创投",
+      "智能家居"
+     ],
+     "popularity_tag": "3天2板"
+    },
+    "order": 74
+   },
+   {
+    "market": 33,
+    "code": "300750",
+    "rate": "888136",
+    "rise_and_fall": -1.5783,
+    "name": "宁德时代",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "钠离子电池",
+      "同花顺漂亮100"
+     ]
+    },
+    "order": 75
+   },
+   {
+    "market": 33,
+    "code": "301550",
+    "rate": "853624",
+    "rise_and_fall": 19.9965,
+    "name": "斯菱智驱",
+    "analyse": "行业原因：\n1、12月18日，工信部等九部门印发《国家人形机器人产业标准体系建设指南》，我国首次从国家层面系统构建人形机器人标准体系。\n2、据华创证券12月21日研报，OpenAI发布Skydive、OptimusV3最新视频有望近期发布，系列催化有望带动机器人产业链上行。\n公司原因：\n1、据2026年12月23日公告，公司拟以现金方式收购银球科技75.6573%股权，交易完成后将持有其100%股权，构成重大资产重组，本次交易工作正在有序推进中。\n2、据2026年11月28日投资者关系活动记录表，银球科技微型、小型轴承可适用于高精密零部件，与公司在技术研发、客户储备等方面形成协同，推动高端智能终端设备业务发展。\n3、据2026年8月17日募集资金使用可行性分析报告，公司机器人零部件产品包括谐波减速器、减速器专用轴承等，应用于机器人旋转关节，项目拟新增360万套机器人零部件产品产能。\n4、据2026年4月22日年报，公司主营汽车轴承研发制造销售，产品应用于制动、动力和传动系统，已实现谐波减速器和减速器专用轴承投产。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "减速器",
+      "人形机器人"
+     ],
+     "popularity_tag": "首板涨停"
+    },
+    "order": 76,
+    "analyse_title": "机器人零部件+拟收购银球科技+汽车轴承"
+   },
+   {
+    "market": 17,
+    "code": "600571",
+    "rate": "841282",
+    "rise_and_fall": 9.9653,
+    "name": "信雅达",
+    "analyse": "行业原因：\n据12月23日科创板日报报道，网络安全巨头派拓网络正处于满负荷运转状态，其事件响应部门日均接到超过50个涉及AI工具黑客攻击的求助电话。公司旗下Unit 42预警，2026全年事件响应案例量有望较2025年增超30%，其中约三分之二额外工时来自AI驱动攻击。\n公司原因：\n1、据2025年10月22日官微，公司以“量子安全+商用密码”融合发展战略，持续开展量子密码技术研发，助力金融机构加速PQC迁移，构筑自主可控的量子安全防护体系。\n2、据2026年12月18日官微，公司牵头联合浙江大学、浙江移动数智科技有限公司开展的《复杂开放场景下生成式智能体可信演化机制研究》入选2027年度浙江省“尖兵领雁+X”科技计划“领雁”项目。\n3、据2026年10月28日互动易，公司推动坐席AI助手、运营AI体系、智能审单、风控AI场景等产品矩阵场景复用与深化落地，并持续完善“猛禽”平台工程化能力。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 3,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "跨境支付(CIPS)",
+      "移动支付"
+     ],
+     "popularity_tag": "首板涨停"
+    },
+    "order": 77,
+    "analyse_title": "后量子密码+AI金融+智能体"
+   },
+   {
+    "market": 33,
+    "code": "002031",
+    "rate": "834990",
+    "rise_and_fall": 3.3797,
+    "name": "巨轮智能",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "减速器",
+      "人形机器人"
+     ]
+    },
+    "order": 78
+   },
+   {
+    "market": 33,
+    "code": "301639",
+    "rate": "833454",
+    "rise_and_fall": -22.724,
+    "name": "优邦科技",
+    "hot_rank_chg": -3,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "阿里巴巴概念",
+      "先进封装"
+     ],
+     "popularity_tag": "首板涨停"
+    },
+    "order": 79
+   },
+   {
+    "market": 33,
+    "code": "001317",
+    "rate": "828784",
+    "rise_and_fall": -4.7859,
+    "name": "三羊马",
+    "hot_rank_chg": -1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "拼多多概念",
+      "跨境电商"
+     ]
+    },
+    "order": 80
+   },
+   {
+    "market": 17,
+    "code": "603221",
+    "rate": "822984",
+    "rise_and_fall": 9.9936,
+    "name": "爱丽家居",
+    "analyse": "1、据2026年12月24日公告，公司拟以现金5.997亿元收购武汉欧康诺电子科技股份有限公司92.27%股权，交易完成后欧康诺将纳入合并报表范围成为控股子公司；欧康诺主营以系统级测试SLT技术为核心的存储测试设备及测试服务，产品已进入国内领先存储厂商供应体系，公司业务将拓展至存储测试设备领域形成双主业发展格局。\n2、据2026年12月24日公告，公司拟向实际控制人宋锦程出售张家港市杨舍镇汇金商务中心A幢8处房屋及对应土地使用权，交易价格2725.4万元，增值率108.59%，用于盘活存量资产、筹集收购所需资金。\n3、据2026年8月26日半年报，公司主营PVC弹性地板研发、生产与销售，已建成国内及美国、墨西哥协同布局的全球化产能体系，服务Home Depot等全球知名终端客户。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "人民币贬值受益"
+     ],
+     "popularity_tag": "4天3板"
+    },
+    "order": 81,
+    "analyse_title": "拟收购欧康诺+存储测试+PVC地板"
+   },
+   {
+    "market": 33,
+    "code": "000530",
+    "rate": "814020",
+    "rise_and_fall": -5.0308,
+    "name": "冰山冷热",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "无人零售",
+      "冰雪产业"
+     ]
+    },
+    "order": 82
+   },
+   {
+    "market": 17,
+    "code": "600895",
+    "rate": "784357",
+    "rise_and_fall": 1.1313,
+    "name": "张江高科",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "光刻机",
+      "芯片概念"
+     ]
+    },
+    "order": 83
+   },
+   {
+    "market": 33,
+    "code": "003029",
+    "rate": "771999",
+    "rise_and_fall": 5.102,
+    "name": "吉大正元",
+    "hot_rank_chg": 1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "电子身份证",
+      "量子科技"
+     ]
+    },
+    "order": 84
+   },
+   {
+    "market": 33,
+    "code": "002519",
+    "rate": "766259",
+    "rise_and_fall": -0.2037,
+    "name": "银河电子",
+    "hot_rank_chg": -1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "军民融合",
+      "军工信息化"
+     ],
+     "popularity_tag": "2天1板"
+    },
+    "order": 85
+   },
+   {
+    "market": 33,
+    "code": "003021",
+    "rate": "759148",
+    "rise_and_fall": 5.113,
+    "name": "兆威机电",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "减速器",
+      "人形机器人"
+     ]
+    },
+    "order": 86
+   },
+   {
+    "market": 33,
+    "code": "002406",
+    "rate": "743217",
+    "rise_and_fall": 4.0446,
+    "name": "远东传动",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "工业互联网",
+      "中俄贸易概念"
+     ]
+    },
+    "order": 87
+   },
+   {
+    "market": 33,
+    "code": "300274",
+    "rate": "742326",
+    "rise_and_fall": 1.8252,
+    "name": "阳光电源",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "宁德时代概念",
+      "光伏概念"
+     ]
+    },
+    "order": 88
+   },
+   {
+    "market": 33,
+    "code": "300115",
+    "rate": "734248",
+    "rise_and_fall": 5.1375,
+    "name": "长盈精密",
+    "hot_rank_chg": 1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "减速器",
+      "人形机器人"
+     ]
+    },
+    "order": 89
+   },
+   {
+    "market": 17,
+    "code": "605488",
+    "rate": "732355",
+    "rise_and_fall": 2.5541,
+    "name": "福莱新材",
+    "hot_rank_chg": -1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "人形机器人",
+      "苹果概念"
+     ]
+    },
+    "order": 90
+   },
+   {
+    "market": 33,
+    "code": "300413",
+    "rate": "723190",
+    "rise_and_fall": 5.7228,
+    "name": "芒果超媒",
+    "hot_rank_chg": 3,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "AI视频",
+      "短剧游戏"
+     ]
+    },
+    "order": 91
+   },
+   {
+    "market": 33,
+    "code": "000837",
+    "rate": "719075",
+    "rise_and_fall": 10.0,
+    "name": "秦川机床",
+    "analyse": "行业原因：\n1、12月18日，工信部等九部门印发《国家人形机器人产业标准体系建设指南》，我国首次从国家层面系统构建人形机器人标准体系。\n2、据华创证券12月21日研报，OpenAI发布Skydive、OptimusV3最新视频有望近期发布，系列催化有望带动机器人产业链上行。\n公司原因：\n1、据2026年12月8日投资者关系活动记录表，公司螺纹磨床、滚齿机、磨齿机等制齿装备可用于机器人关节传动部件精加工，相关产品已稳定出货并聚焦高端客户群体。\n2、据2026年5月20日互动易，公司RV减速器包含6大系列、50多种规格，2025年销量、营收较上年同期均实现增长，2026年将继续实施“大客户”战略。\n3、据2026年12月8日投资者关系活动记录表，2026年11月完成对子公司宝鸡忠诚机床股份有限公司部分股权收购，进一步将机床业务核心资产掌握在上市公司手中。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 6,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "减速器",
+      "工业母机"
+     ],
+     "popularity_tag": "首板涨停"
+    },
+    "order": 92,
+    "analyse_title": "机器人概念+RV减速器+机床"
+   },
+   {
+    "market": 33,
+    "code": "002463",
+    "rate": "718061",
+    "rise_and_fall": 0.9419,
+    "name": "沪电股份",
+    "hot_rank_chg": -2,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "PCB概念",
+      "2026三季报预增"
+     ]
+    },
+    "order": 93
+   },
+   {
+    "market": 17,
+    "code": "603986",
+    "rate": "717994",
+    "rise_and_fall": -0.1885,
+    "name": "兆易创新",
+    "hot_rank_chg": 1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "存储芯片",
+      "汽车芯片"
+     ]
+    },
+    "order": 94
+   },
+   {
+    "market": 17,
+    "code": "600721",
+    "rate": "717904",
+    "rise_and_fall": 10.0122,
+    "name": "百花医药",
+    "analyse": "1、据2026年8月25日半年报，公司为“药学研究+临床服务+生物分析检测”综合服务性CRO公司，业务覆盖药物发现、药学CMC开发、临床试验及注册申报全过程一站式外包服务。\n2、据2026年11月12日业绩说明会，公司推动业务结构向高端、难仿、复杂制剂等高附加值领域延伸，依托复杂吸入制剂、缓控释制剂等特色技术平台构筑差异化壁垒；据2026年6月26日互动易，2025年医药研发板块收入18774.72万元、毛利8842.76万元。\n3、据2026年9月25日公告，公司控制权已于2026年6月9日发生变更并完成工商变更登记，最终控制人为金华市人民政府国有资产监督管理委员会。\n\n（免责声明：本内容由AI技术搜集公开信息总结生成，仅供参考，不构成投资建议，以上市公司公告为准）",
+    "hot_rank_chg": 5,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "CRO概念",
+      "细胞免疫治疗"
+     ],
+     "popularity_tag": "首板涨停"
+    },
+    "order": 95,
+    "analyse_title": "CRO+复杂制剂+金华国资"
+   },
+   {
+    "market": 17,
+    "code": "601398",
+    "rate": "717873",
+    "rise_and_fall": 0.227,
+    "name": "工商银行",
+    "hot_rank_chg": -4,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "证金持股",
+      "同花顺中特估100"
+     ]
+    },
+    "order": 96
+   },
+   {
+    "market": 17,
+    "code": "600127",
+    "rate": "716359",
+    "rise_and_fall": -5.7562,
+    "name": "金健米业",
+    "hot_rank_chg": -4,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "玉米",
+      "粮食概念"
+     ]
+    },
+    "order": 97
+   },
+   {
+    "market": 33,
+    "code": "002475",
+    "rate": "705371",
+    "rise_and_fall": 2.9268,
+    "name": "立讯精密",
+    "hot_rank_chg": -1,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "同花顺果指数",
+      "无线耳机"
+     ]
+    },
+    "order": 98
+   },
+   {
+    "market": 33,
+    "code": "002565",
+    "rate": "698669",
+    "rise_and_fall": -4.3158,
+    "name": "顺灏股份",
+    "hot_rank_chg": 0,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "卫星导航",
+      "商业航天"
+     ]
+    },
+    "order": 99
+   },
+   {
+    "market": 17,
+    "code": "600519",
+    "rate": "696564",
+    "rise_and_fall": -0.5919,
+    "name": "贵州茅台",
+    "hot_rank_chg": -4,
+    "topic": null,
+    "tag": {
+     "concept_tag": [
+      "超级品牌",
+      "同花顺漂亮100"
+     ]
+    },
+    "order": 100
+   }
+  ]
+ },
+ "status_msg": "success"
+}
