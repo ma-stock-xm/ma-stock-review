@@ -1,0 +1,125 @@
+# -*- coding: utf-8 -*-
+"""线上验证：固定 GitHub Pages 看板的动态一致性断言（不硬编码具体交易日数字）。"""
+import sys, re
+from playwright.sync_api import sync_playwright
+
+URL = "https://ma-stock-xm.github.io/ma-stock-review/"
+errors, results = [], []
+def check(name, cond, detail=""):
+    results.append((name, bool(cond), detail))
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    resp = page.goto(URL, wait_until="networkidle", timeout=60000)
+    check("HTTP 200", resp is not None and resp.status == 200, str(resp.status if resp else None))
+    page.wait_for_timeout(1200)
+
+    order = page.evaluate("() => Array.from(document.querySelectorAll('main.wrap > section, main.wrap > div.backup-strip')).map(e=>e.id)")
+    check("顺序 review在summary前", order.index('reviewSection') < order.index('summarySection'), str(order))
+    check("顺序 rules在summary后", order.index('rulesSection') > order.index('summarySection'))
+    check("资金榜紧跟大盘", order.index('sectorFlowSection') == 1)
+
+    cols = page.evaluate("() => getComputedStyle(document.getElementById('indexGrid')).gridTemplateColumns.split(' ').length")
+    check("四宫格2列", cols == 2, str(cols))
+    check("资金榜TOP5", page.locator('.sf-col').count() == 5)
+    check("操作速览已删", page.locator('#actionBrief').count() == 0)
+
+    etf_head = " | ".join(page.locator('#etfSection .idx-table th').all_inner_texts())
+    check("ETF新列", all(x in etf_head for x in ['距MA5','5日线信号','净流入资金']), etf_head)
+
+    tabs = page.locator('#tabs .tab').all_inner_texts()
+    check("删除宽基指数ETF看板", all('宽基指数ETF' not in t for t in tabs), str(tabs))
+    check("保留4板块", len(tabs) == 4, str(tabs))
+
+    expected = {
+        0: ['代码','名称','现价','涨跌幅','开盘','集合竞价分析','热度排名','龙虎榜','资金流入(亿)','均线形态'],
+        1: ['代码','名称','现价','涨跌幅','总市值','成交量','热度排名','所属行业','资金流入(亿)','日均换手率','均线形态'],
+        2: ['代码','名称','现价','涨跌幅','总市值','成交量','走势评价','所属行业','资金流入(亿)','日均换手率','均线形态'],
+        3: ['代码','名称','现价','涨跌幅','总市值','资产负债率','股权质押','股息率','资金流入(亿)','日均换手率','均线形态'],
+    }
+    for i, need in expected.items():
+        page.locator('#tabs .tab').nth(i).click()
+        page.wait_for_timeout(200)
+        hl = [re.sub(r'[↕▲▼]', '', x) for x in page.locator('#tableHead th').all_inner_texts()]
+        check("线上板块%d列正确" % i, hl == need, str(hl))
+
+    secs = page.evaluate("() => window.STOCK_EXTRA.flow.sectors")
+    flow_txt = page.locator('#sectorFlowGrid').inner_text()
+    check("线上TOP5均为同花顺881xxx行业", len(secs) == 5 and all(re.match(r'^881\d{3}$', str(s['code'])) for s in secs), str([s['code'] for s in secs]))
+    check("线上TOP5按净额降序且与页面一致", all(secs[i]['net'] >= secs[i+1]['net'] for i in range(4)) and all(('%.2f' % s['net']) in flow_txt for s in secs))
+    check("线上TOP5板块与个股均一致", all(s['name'] in flow_txt and all(t['name'] in flow_txt for t in s['stocks']) for s in secs))
+    check("线上已剔除旧申万口径", 'IT服务Ⅱ' not in flow_txt and '52.22' not in flow_txt and '65.93' not in flow_txt)
+    check("线上资源版本已升级", page.evaluate("() => !!document.querySelector('script[src*=\"app.js?v=8\"]')"))
+
+    mr = page.evaluate("() => window.STOCK_DATA.marketReview")
+    check("线上大盘复盘当日对比前一交易日", mr['date'] == page.evaluate("() => window.STOCK_DATA.meta.tradeDate") and mr['prevDate'] != mr['date'], str([mr['date'], mr['prevDate']]))
+    check("线上大盘复盘上涨红/下跌绿", page.locator('.summary-hero .txt-up').count() >= 2 and page.locator('.summary-hero .txt-down').count() >= 2)
+    zh = page.evaluate("() => window.STOCK_DATA.zhReview")
+    check("线上博主观点日期与交易日一致且6-10位", zh['date'] == mr['date'] and 6 <= len(zh['bloggers']) <= 10 and all(b.get('link', '').startswith('http') for b in zh['bloggers']), zh['date'])
+    check("线上博主观点含公开财经/社交平台", any(x in page.locator('#zhList').inner_text() for x in ['同花顺','财联社','东方财富','雪球','微博','新华财经']))
+
+    # 收盘价与均线权威核对
+    fund = page.evaluate("() => window.STOCK_EXTRA.fundamentals.stocks")
+    n_stocks = page.evaluate("() => new Set(window.STOCK_DATA.screens.flatMap(s=>s.stocks.map(x=>x.code))).size")
+    check("线上fundamentals覆盖全部选股池", len(fund) == n_stocks, str([len(fund), n_stocks]))
+    jz = fund['601216']
+    check("线上君正集团收盘价与data.js一致", jz['close'] == page.evaluate("() => window.STOCK_DATA.screens[3].stocks.find(x=>x.code==='601216').price"), str(jz['close']))
+    check("线上行业涨跌幅31项", len(page.evaluate("() => window.STOCK_EXTRA.industryChg.industries")) == 31)
+
+    page.locator('#tabs .tab').nth(3).click()
+    page.wait_for_timeout(200)
+    body = page.locator('#tableBody').inner_text()
+    check("线上长线显示阈值对比", all(x in body for x in ['低于50%', '高于3%']), body[:160])
+    shape = page.evaluate("""() => {
+        const tr = Array.from(document.querySelectorAll('#tableBody tr')).find(r => r.textContent.includes('601216'));
+        const tag = tr && tr.querySelector('.tag');
+        return tag ? {label: tag.textContent, tip: tag.getAttribute('title')} : null;
+    }""")
+    check("线上君正集团均线形态按20/60/250判定", shape and '20' in shape['label'] and '250' in shape['label'], str(shape))
+    check("线上标签含MA20/60/250", shape and all(x in (shape['tip'] or '') for x in ['MA20','MA60','MA250']), str(shape))
+
+    # 前后对比
+    check("线上前后对比条存在", page.locator('#diffBar').count() == 1)
+    page.locator('#tabs .tab').nth(0).click()
+    page.wait_for_timeout(200)
+    diff = page.locator('#diffBar').inner_text()
+    del_cnt = page.evaluate("""() => {
+        const prev = window.STOCK_EXTRA.history.prevPools.ultra || [];
+        const now = window.STOCK_DATA.screens[0].stocks.map(s=>s.code);
+        return prev.filter(c=>!now.includes(c)).length;
+    }""")
+    check("线上对比条含新纳入/剔除/留存", all(x in diff for x in ['新纳入','剔除','留存']), diff[:120])
+    check("线上对比条标注上一复盘日", page.evaluate("() => window.STOCK_EXTRA.history.prevDate") in diff)
+    check("线上超短剔除数与名单一致", ('剔除 %d' % del_cnt) in diff and page.locator('#diffBar .db-chip.del').count() == del_cnt, str(del_cnt))
+
+    # 手机端
+    ow = page.evaluate("() => ({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
+    check("移动端无横向溢出", ow["sw"] <= ow["cw"] + 2, str(ow))
+    em = page.evaluate("""() => {
+        const e = document.querySelector('#tableBody .auc-cell em');
+        if (!e) return null;
+        const cs = getComputedStyle(e);
+        return {display: cs.display, whiteSpace: cs.whiteSpace, len: e.textContent.length};
+    }""")
+    check("线上手机竞价思路未隐藏", em and em["display"] != "none" and em["len"] > 4, str(em))
+    check("线上手机竞价思路可换行", em and em["whiteSpace"] == "normal", str(em))
+    check("线上横滑提示可见", page.locator('#pickerSection .table-hint').first.is_visible())
+    sc = page.evaluate("""() => {const e=document.getElementById('pickerTableScroll');return {sw:e.scrollWidth,cw:e.clientWidth};}""")
+    check("线上表格可横滑看全列", sc["sw"] > sc["cw"], str(sc))
+    check("线上板块标签含前后对比徽标", page.locator("#tabs .tab-diff.del").count() >= 1)
+    check("线上合规核查说明可见", "合规核查" in page.locator("#diffBar").inner_text())
+
+    check("无JS错误", len(errors) == 0, "; ".join(errors[:5]))
+    browser.close()
+
+print("=" * 60)
+ok = 0
+for name, passed, detail in results:
+    flag = "PASS" if passed else "FAIL"
+    if passed: ok += 1
+    print(f"[{flag}] {name}" + (f"  -> {detail}" if detail else ""))
+print("=" * 60)
+print(f"通过 {ok}/{len(results)}")
+sys.exit(0 if ok == len(results) else 1)
