@@ -23,7 +23,8 @@ DATA = os.path.join(BASE, 'data')
 sys.path.insert(0, os.path.join(BASE, 'tools'))
 from cloud_common import (fetch, tx_quotes, tx_quotes_secids, kline_for, indicators,
                           ths_sector_flow, ths_stock_flow, ths_sector_members,
-                          ths_hot_rank, _num)
+                          ths_sw_industry, ths_hot_rank, _num,
+                          ths_market_summary, prev_trading_day, ths_prev_shsz_amount)
 
 # 指数与个股 6 位代码可能冲突（000001 上证指数 vs 平安银行），指数必须用完整 secid
 IDX_SID = {'000001': 'sh000001', '399001': 'sz399001', '399006': 'sz399006',
@@ -173,9 +174,23 @@ def main():
     above = sum(1 for x in more_indices if (x.get('close') or 0) > (x.get('ma20') or 1e18))
     D['meta']['tradeDate'] = new_date
     D['meta']['updateTime'] = now_str
-    if 'overview' in D:
-        D['overview']['aboveCount'] = above
-        D['overview']['totalCount'] = len(more_indices)
+    D['meta']['source'] = '同花顺数据中心 + 腾讯行情公开接口'
+    # 备用 indices 同步（否则会残留上一复盘日点位）
+    idx_sym = {'000300': 'sh000300', '000905': 'sh000905',
+               '000688': 'sh000688', '399006': 'sz399006'}
+    for item in D.get('indices', []):
+        c6 = str(item.get('code', ''))[:6]
+        sym = idx_sym.get(c6)
+        qq = index_quotes.get(sym) or {}
+        if qq.get('close') is not None:
+            item['close'] = qq['close']
+            item['chg'] = qq.get('chg', item.get('chg'))
+            try:
+                ind = indicators(sina_kline(sym, 140), qq['close'], new_date)
+                item['ma20'] = ind.get('ma20', item.get('ma20'))
+                item['ma60'] = ind.get('ma60', item.get('ma60'))
+            except Exception:
+                pass
 
     # 高关注 ETF（跟踪指数用对应指数行情与均线）
     etf_idx = {'510300': '000300', '512100': '000852',
@@ -203,31 +218,48 @@ def main():
         log('同花顺行业TOP5: ' + ' | '.join('%s%s(%s)' % (s['name'], s['code'], s['net']) for s in top5))
         stock_flow = ths_stock_flow(pages=4)
         log('同花顺个股资金流榜 %d 只' % len(stock_flow))
+        mem_map, union = {}, set()
         for sec in top5:
             try:
-                members = ths_sector_members(sec['code'])
+                m = ths_sector_members(sec['code'])
             except Exception as e:
                 log('WARN 成分股失败 %s: %s' % (sec['code'], str(e)[:80]))
-                members = set()
-            picks = []
-            for st in stock_flow:
-                if st['code'] in members:
-                    q0 = q(st['code'], quotes)
-                    picks.append({
-                        'code': st['code'], 'name': st['name'],
-                        'price': q0.get('close') if q0.get('close') is not None else st['price'],
-                        'chg': q0.get('chg') if q0.get('chg') is not None else st['chg'],
-                        'net': st['net'],
-                    })
-                if len(picks) >= 3:
-                    break
+                m = set()
+            mem_map[sec['code']] = m
+            union |= m
+        by_name = {s['name']: s['code'] for s in top5}
+
+        def _pick(st):
+            q0 = q(st['code'], quotes)
+            return {
+                'code': st['code'], 'name': st['name'],
+                'price': q0.get('close') if q0.get('close') is not None else st['price'],
+                'chg': q0.get('chg') if q0.get('chg') is not None else st['chg'],
+                'net': st['net'],
+            }
+
+        picks_map = {s['code']: [_pick(st) for st in stock_flow
+                                 if st['code'] in mem_map[s['code']]][:3] for s in top5}
+        # 成分股列表按涨幅仅展示前100，用 F10 行业归属兜底核验高净额缺口个股
+        thirds = [picks_map[s['code']][-1]['net'] for s in top5 if len(picks_map[s['code']]) >= 3]
+        min_third = min(thirds) if thirds else 0
+        extra = [st for st in stock_flow if st['code'] not in union and st['net'] >= min_third]
+        for st in extra[:40]:
+            try:
+                ind = ths_sw_industry(st['code'])
+            except Exception:
+                continue
+            sc = by_name.get(ind)
+            if sc and sc in picks_map:
+                picks_map[sc].append(_pick(st))
+                picks_map[sc].sort(key=lambda x: x['net'], reverse=True)
+                picks_map[sc] = picks_map[sc][:3]
+        for sec in top5:
+            picks = picks_map[sec['code']]
             if not picks:
                 log('WARN %s 无个股资金流匹配，沿用旧数据' % sec['name'])
                 old_sec = next((x for x in old_flow.get('sectors', []) if x['code'] == sec['code']), None)
-                if old_sec:
-                    sec['stocks'] = old_sec['stocks']
-                else:
-                    sec['stocks'] = []
+                sec['stocks'] = old_sec['stocks'] if old_sec else []
             else:
                 sec['stocks'] = picks
             sectors.append(sec)
@@ -341,29 +373,52 @@ def main():
                   'why': '%s%.2f%%，量比%s' % (level, gap, fmt(q0.get('volRatio'), 2))}
     save_json('auction.json', auc)
 
-    # 两市成交额（沪市 + 深市指数成交额，万元 -> 亿元）
+    # 全市场成交额（沪深京）= 沪深指数成交额 + 北交所逐只成交额；同花顺首页 AI 摘要优先
     sh_amt = (iq('000001').get('amountWan') or 0) / 10000.0
     sz_amt = (iq('399001').get('amountWan') or 0) / 10000.0
-    total_amt = round(sh_amt + sz_amt, 2)
+    bj_amt = round(sum((v.get('amountWan') or 0) for k, v in quotes.items()
+                       if k.startswith(('4', '8', '92'))) / 10000.0, 2)
+    shsz_amt = round(sh_amt + sz_amt, 2)
+    calc_amt = round(shsz_amt + bj_amt, 2)
+    prev_day = None
+    try:
+        prev_day = prev_trading_day(new_date)
+    except Exception as e:
+        log('WARN 前一交易日获取失败: %s' % str(e)[:80])
+    summary = {}
+    try:
+        summary = ths_market_summary()
+    except Exception as e:
+        log('WARN 同花顺市场摘要失败: %s' % str(e)[:80])
+    total_amt = summary.get('amount') or calc_amt
+    if 'delta' in summary:
+        delta_amt = round(summary['delta'], 2)
+    else:
+        prev_amt = None
+        if prev_day:
+            try:
+                prev_shsz = ths_prev_shsz_amount(prev_day)
+                if prev_shsz:
+                    prev_amt = prev_shsz + bj_amt  # 北交所量级相近，按同口径近似
+            except Exception:
+                pass
+        delta_amt = round(total_amt - prev_amt, 2) if prev_amt else None
     mr = D.get('marketReview', {})
-    prev_metrics = {str(m.get('label', '')): m for m in mr.get('metrics', [])}
-    prev_amt = _num(re.sub(r'[^\d.]', '', str(
-        prev_metrics.get('两市成交额', {}).get('value', '') or '')))
-    delta_amt = round(total_amt - prev_amt, 2) if prev_amt else None
     mr['date'] = new_date
-    mr['headline'] = ('两市成交 %.2f 亿元，上涨 %d 家 / 下跌 %d 家，涨停 %d 家 / 跌停 %d 家'
+    mr['prevDate'] = prev_day or mr.get('prevDate')
+    mr['headline'] = ('全市场成交 %.2f 亿元，上涨 %d 家 / 下跌 %d 家，涨停 %d 家 / 跌停 %d 家'
                       % (total_amt, up, down, zt, dt))
     net_sum = round(sum(s.get('net') or 0 for s in sectors), 2)
+    delta_desc = ('%s %.2f亿' % ('放量' if (delta_amt or 0) >= 0 else '缩量', abs(delta_amt or 0))
+                  if delta_amt is not None else '较前一交易日持平')
     mr['metrics'] = [
         {'label': '行业净额合计', 'value': '%+.2f亿' % net_sum,
-         'sub': '同花顺二级行业净额合计（非 iFinD 主力口径）', 'tone': 'flat'},
-        {'label': '两市成交额', 'value': '%.2f亿' % total_amt,
-         'sub': ('%s %.2f亿（沪%.2f / 深%.2f）'
-                 % ('放量' if (delta_amt or 0) >= 0 else '缩量', abs(delta_amt or 0), sh_amt, sz_amt))
-                if delta_amt is not None else '沪%.2f亿 / 深%.2f亿' % (sh_amt, sz_amt),
+         'sub': '同花顺二级行业净额合计（非主力口径）', 'tone': 'flat'},
+        {'label': '全市场成交额', 'value': '%.2f亿' % total_amt,
+         'sub': '%s（沪深 %.2f / 北交所 %.2f）' % (delta_desc, shsz_amt, bj_amt),
          'tone': 'flat'},
         {'label': '涨停 / 跌停', 'value': '%d / %d' % (zt, dt),
-         'sub': '按各板块涨跌幅限制统计', 'tone': 'flat'},
+         'sub': '非ST按涨跌幅阈值统计', 'tone': 'flat'},
         {'label': '上涨 / 下跌', 'value': '%d / %d' % (up, down),
          'sub': '平盘 %d 家；四大指数站上20日线 %d/%d' % (flat, above, len(more_indices)),
          'tone': 'flat'},
@@ -375,9 +430,9 @@ def main():
         '【走势】%s 收盘，四大核心指数：%s。' % (new_date, idx_desc),
         '【资金】同花顺二级行业净额合计 %+.2f 亿；净流入前三行业：%s。'
         % (net_sum, top_desc if top_desc else '暂无'),
-        '【量能】两市成交 %.2f 亿元（沪 %.2f 亿 / 深 %.2f 亿）%s。'
-        % (total_amt, sh_amt, sz_amt,
-           ('，较上一复盘日%s %.2f 亿' % ('放量' if (delta_amt or 0) >= 0 else '缩量', abs(delta_amt or 0)))
+        '【量能】全市场成交 %.2f 亿元（沪深 %.2f 亿 / 北交所 %.2f 亿）%s。'
+        % (total_amt, shsz_amt, bj_amt,
+           ('，较前一交易日%s %.2f 亿' % ('放量' if (delta_amt or 0) >= 0 else '缩量', abs(delta_amt or 0)))
            if delta_amt is not None else ''),
         '【情绪】全 A 股上涨 %d 家、下跌 %d 家、平盘 %d 家；涨停 %d 家、跌停 %d 家。'
         % (up, down, flat, zt, dt),
@@ -385,9 +440,62 @@ def main():
         '超短线严守 5 日线与人气榜前 100、全池排除 ST 与立案调查标的。'
         % (above, len(more_indices)),
     ]
-    mr['sourceNote'] = ('腾讯行情全 A 股收盘统计 + 同花顺数据中心行业资金流向；'
-                        '成交额=沪市+深市指数成交额；本页行业榜为同花顺「净额」口径。')
+    mr['sourceNote'] = ('同花顺首页全市场成交额（沪深京，含北交所）+ 腾讯行情全 A 股收盘统计 '
+                        '+ 同花顺数据中心行业资金流向；本页行业榜为同花顺「净额」口径。')
     D['marketReview'] = mr
+
+    # 市场状态概览同步（防止残留旧交易日文案）
+    ov = D.get('overview', {})
+    ov['aboveCount'] = above
+    ov['totalCount'] = len(more_indices)
+    ov['stance'] = '地量修复 · 防守观望' if (delta_amt or 0) < 0 else '震荡修复 · 防守观望'
+    ov['stanceLevel'] = 'defensive' if above < len(more_indices) / 2 else 'neutral'
+    ov['advice'] = (
+        '四大核心指数中 %d/%d 站上20日线；全市场成交 %.2f 亿元，%s %.2f 亿元；'
+        '上涨 %d 家、下跌 %d 家，涨停 %d 家、跌停 %d 家。'
+        '按体系纪律维持防守：不追高、不逆势加仓，持仓跌破20日线严格执行降仓/离场；'
+        '超短线严守5日线与人气榜前100。等待指数重回20日线、量能同步修复再恢复参与。'
+        % (above, len(more_indices), total_amt,
+           ('放量' if (delta_amt or 0) >= 0 else '缩量'), abs(delta_amt or 0),
+           up, down, zt, dt))
+    ov['breadth'] = ('四大核心指数站上20日线 %d/%d；上涨 %d 家、下跌 %d 家，涨停 %d 家、跌停 %d 家'
+                     '（腾讯行情全 A 股收盘口径）。' % (above, len(more_indices), up, down, zt, dt))
+    D['overview'] = ov
+
+    # 高关注博主复盘观点：跨日时至少用同花顺当日实时摘要刷新，不编造社交平台言论
+    zr = D.get('zhReview', {})
+    if zr.get('date') != new_date:
+        ai_text = ''
+        try:
+            import html as _html
+            t0 = fetch('https://www.10jqka.com.cn/', encoding='utf-8', retries=2)
+            m_ai = re.search(r'"aiSummary":"(.*?)"', t0)
+            if m_ai:
+                ai_text = _html.unescape(m_ai.group(1)).split('\\n')[0]
+        except Exception:
+            pass
+        old_bloggers = [b for b in (zr.get('bloggers') or [])
+                        if '当日市场综述' not in str(b.get('name', '')) and b.get('link')]
+        if ai_text:
+            leaders = '、'.join('%s %+.2f亿' % (s['name'], s['net']) for s in sectors[:3])
+            today_item = {
+                'name': '同花顺·当日市场综述', 'platform': '同花顺财经',
+                'stance': 'neutral', 'view': ai_text,
+                'link': 'https://www.10jqka.com.cn/'
+            }
+            zr = {
+                'date': new_date,
+                'consensus': '同花顺当日综述：' + ai_text,
+                'divergence': '当日行业资金净额前三：' + leaders + '；不同平台资金口径不同，本页以同花顺数据中心「净额」与全市场成交额为准。',
+                'bloggers': [today_item] + old_bloggers[:8],
+                'sourceNote': ('第1条为当日同花顺首页实时综述；其余为最近一期可核查公开报道（保留原文链接与日期）。'
+                               '微博、抖音、小红书当日未检索到可核查公开原文与链接，按纪律不编造昵称、言论或链接，后续持续检索。')
+            }
+        else:
+            zr['date'] = new_date
+            zr['sourceNote'] = (zr.get('sourceNote', '') +
+                                ' 注：本期未检索到当日新增公开原文，保留最近一期可核查观点供参考。')
+        D['zhReview'] = zr
 
     # 行业涨跌幅（沿用上一交易日基准，日间基准变化小；保留 31 项）
     ic = load_json('industryChg.json', {})

@@ -179,6 +179,27 @@
     $('envNote').textContent = note;
   }
 
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function richSummaryText(s) {
+    var h = escHtml(s);
+    h = h.replace(/(上涨\s*\d+\s*家|涨停\s*\d+\s*家)/g, '<span class="txt-up">$1</span>');
+    h = h.replace(/(下跌\s*\d+\s*家|跌停\s*\d+\s*家)/g, '<span class="txt-down">$1</span>');
+    return h;
+  }
+  function richMetricValue(label, value) {
+    var v = escHtml(value);
+    if (/涨停\s*\/\s*跌停|上涨\s*\/\s*下跌/.test(label || '')) {
+      var parts = String(value || '').split('/');
+      if (parts.length === 2) {
+        return '<span class="txt-up">' + escHtml(parts[0].trim()) + '</span> / ' +
+               '<span class="txt-down">' + escHtml(parts[1].trim()) + '</span>';
+      }
+    }
+    return v;
+  }
+
   function renderSummary() {
     var m = D.marketReview;
     if (!m) { $('summaryCard').style.display = 'none'; return; }
@@ -186,18 +207,18 @@
 
     var hero = $('summaryHero');
     hero.className = 'summary-hero ' + (m.tone || 'neutral');
-    hero.textContent = m.headline;
+    hero.innerHTML = richSummaryText(m.headline);
 
     $('summaryMetrics').innerHTML = (m.metrics || []).map(function (x) {
       return '<div class="sm-card">' +
-        '<div class="sm-label">' + x.label + '</div>' +
-        '<div class="sm-value ' + (x.tone || 'flat') + '">' + x.value + '</div>' +
-        '<div class="sm-sub">' + x.sub + '</div>' +
+        '<div class="sm-label">' + escHtml(x.label) + '</div>' +
+        '<div class="sm-value ' + (x.tone || 'flat') + '">' + richMetricValue(x.label, x.value) + '</div>' +
+        '<div class="sm-sub">' + escHtml(x.sub) + '</div>' +
         '</div>';
     }).join('');
 
     $('summaryBody').innerHTML = (m.paragraphs || []).map(function (p) {
-      return '<div class="sb-line">' + p + '</div>';
+      return '<div class="sb-line">' + richSummaryText(p) + '</div>';
     }).join('');
 
     $('summarySource').textContent = m.sourceNote || '';

@@ -47,12 +47,12 @@ def _num(v, default=None):
 
 
 def tx_secid(code):
-    """把 6 位代码转为腾讯行情 secid（sh/sz/bj）。"""
+    """把 6 位代码转为腾讯行情 secid（sh/sz/bj）。北交所 92/4/8 必须优先判断。"""
     code = str(code).zfill(6)
-    if code.startswith(('5', '6', '9', '1')) and not code.startswith(('15', '16', '18')):
-        return 'sh' + code
     if code.startswith(('4', '8', '92')):
         return 'bj' + code
+    if code.startswith(('5', '6', '9', '1')) and not code.startswith(('15', '16', '18')):
+        return 'sh' + code
     return 'sz' + code
 
 
@@ -284,13 +284,78 @@ def ths_stock_flow(pages=4):
     return out
 
 
-def ths_sector_members(code881):
-    """同花顺 881xxx 行业成分股代码集合。"""
-    url = 'https://q.10jqka.com.cn/thshy/detail/code/%s/' % code881
-    html = fetch(url, encoding='gbk')
-    codes = set(re.findall(r'(?<!\d)([0-9]{6})(?!\d)', html))
-    # 排除指数/板块代码与年份等噪声，仅保留 A 股代码段
-    return {c for c in codes if c.startswith(('0', '3', '6', '8', '9')) and not c.startswith('9')}
+def ths_sector_members(code881, max_pages=15):
+    """同花顺 881xxx 行业完整成分股代码集合（必须分页抓全，否则漏掉涨幅靠后的龙头股）。"""
+    codes = set()
+    for page in range(1, max_pages + 1):
+        url = ('https://q.10jqka.com.cn/thshy/detail/code/%s/'
+               'field/199112/order/desc/page/%d/' % (code881, page))
+        rows = _parse_table(fetch(url, encoding='gbk',
+                                  referer='https://q.10jqka.com.cn/thshy/detail/code/%s/' % code881,
+                                  retries=4))
+        page_codes = []
+        for cells in rows:
+            if len(cells) >= 3 and re.match(r'^\d{6}$', cells[1]):
+                page_codes.append(cells[1])
+        if not page_codes:
+            break
+        codes.update(page_codes)
+        if len(page_codes) < 20:
+            break
+    return codes
+
+
+def ths_sw_industry(code):
+    """同花顺 F10「所属申万行业」二级名（用于成分股前100之外的兜底归属核验）。"""
+    t = fetch('https://basic.10jqka.com.cn/%s/index.html' % str(code).zfill(6),
+              encoding='gbk', retries=2)
+    m = re.search(r'所属申万行业：\s*([^<\s]+)', t)
+    return (m.group(1) if m else '').replace('Ⅱ', '').replace('Ⅲ', '')
+
+
+def ths_market_summary():
+    """同花顺首页 AI 摘要：全市场成交额（沪深京）、较上日增减、上涨家数。"""
+    try:
+        t = fetch('https://www.10jqka.com.cn/', encoding='utf-8', retries=2)
+    except Exception:
+        return {}
+    m_amt = re.search(r'全市场成交额\s*([\d.]+)\s*亿元', t)
+    m_delta = re.search(r'较上日(缩量|放量)\s*([\d.]+)\s*亿元', t)
+    m_up = re.search(r'全市场超\s*(\d+)\s*只个股上涨', t)
+    res = {}
+    if m_amt:
+        res['amount'] = float(m_amt.group(1))
+    if m_delta:
+        res['delta'] = float(m_delta.group(2)) * (-1 if m_delta.group(1) == '缩量' else 1)
+    if m_up:
+        res['upOver'] = int(m_up.group(1))
+    return res
+
+
+def prev_trading_day(today_date):
+    """用新浪上证指数日线取 today_date 的前一交易日。"""
+    rows = sina_kline('sh000001', 20)
+    days = [r['date'] for r in rows if r.get('date') and r['date'] < today_date]
+    return days[-1] if days else None
+
+
+def ths_prev_shsz_amount(prev_date):
+    """同花顺指数日线取前一交易日沪深两市成交额（元 -> 亿元）。"""
+    total = 0.0
+    got = 0
+    for sym in ('zs_1A0001', 'zs_399001'):
+        t = fetch('https://d.10jqka.com.cn/v6/line/%s/01/last.js' % sym,
+                  encoding='utf-8', referer='https://stockpage.10jqka.com.cn/', retries=2)
+        m = re.search(r'"data":"([^"]+)"', t)
+        if not m:
+            continue
+        for line in m.group(1).split(';'):
+            p = line.split(',')
+            if len(p) >= 7 and p[0].replace('-', '') == prev_date.replace('-', ''):
+                total += float(p[6]) / 1e8
+                got += 1
+                break
+    return round(total, 2) if got == 2 else None
 
 
 def ths_hot_rank():
