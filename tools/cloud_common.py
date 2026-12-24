@@ -570,3 +570,51 @@ def ths_sector_main_flow(sector_codes, main_flow):
             continue
         out[code] = round(sum(main_flow.get(c, 0) for c in members), 2)
     return out
+
+
+# ---------------------------------------------------------------------------
+# 东方财富「主力净流入」口径（超大单＋大单净额，f62）——与同花顺 App
+# 「板块主力净流入」榜同一算法体系。用于 ETF 看板独立数据源与板块榜同源校验。
+# ---------------------------------------------------------------------------
+def _em_clist(fs, pz=100, pn=1):
+    url = ('https://push2.eastmoney.com/api/qt/clist/get?pn=%d&pz=%d&po=1&np=1'
+           '&fltt=2&invt=2&fid=f62&fs=%s&fields=f12,f14,f3,f62' % (pn, pz, fs))
+    txt = fetch(url, encoding='utf-8', referer='https://data.eastmoney.com/', retries=2)
+    d = json.loads(txt).get('data') or {}
+    return d.get('diff') or []
+
+
+def em_sector_main_flow(pz=500):
+    """东财行业板块主力净额榜，按主力净流入降序返回 [{code:'BKxxxx',name,chg,net(亿)}]。"""
+    out = []
+    for x in _em_clist('m:90+t:2', pz=pz):
+        if x.get('f62') is None:
+            continue
+        out.append({'code': x.get('f12'), 'name': x.get('f14'),
+                    'chg': _num(x.get('f3')),
+                    'net': round(float(x['f62']) / 1e8, 4)})
+    out.sort(key=lambda x: x['net'], reverse=True)
+    return out
+
+
+def em_sector_members(bk, topn=3):
+    """东财板块成分股主力净额前 topn，返回 [{code,name,chg,net(亿)}]。"""
+    out = []
+    for x in _em_clist('b:' + str(bk), pz=topn):
+        if x.get('f62') is None:
+            continue
+        out.append({'code': str(x.get('f12')).zfill(6), 'name': x.get('f14'),
+                    'chg': _num(x.get('f3')),
+                    'net': round(float(x['f62']) / 1e8, 4)})
+    out.sort(key=lambda x: x['net'], reverse=True)
+    return out[:topn]
+
+
+def em_etf_main_flow(pz=1500):
+    """东财 ETF 主力净额映射 {6位ETF代码: 亿元}（超大单＋大单净额）。"""
+    out = {}
+    for x in _em_clist('b:MK0021', pz=pz):
+        if x.get('f62') is None:
+            continue
+        out[str(x.get('f12')).zfill(6)] = round(float(x['f62']) / 1e8, 4)
+    return out

@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>均线择时 · 每日选股与复盘系统 | 同花顺 App 口径</title>
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
 
@@ -52,7 +52,7 @@
     <div class="section-head">
       <div>
         <h2 class="section-title">大盘风控仪表盘</h2>
-        <p class="section-sub">上证 / 深证 / 创业 / 科创 四大核心指数 · 点击卡片直达同花顺走势图</p>
+        <p class="section-sub">上证 / 深证 / 创业 / 科创 四大核心指数 · 点击卡片直达同花顺 App 对应分时走势图</p>
       </div>
       <div class="stance-pill" id="stancePill">--</div>
     </div>
@@ -65,7 +65,7 @@
     <div class="section-head">
       <div>
         <h2 class="section-title">当日主力净流入 TOP5 板块</h2>
-        <p class="section-sub">同花顺 App 资金流向口径 · 同花顺 881xxx 二级行业按主力净流入降序 TOP5（不含概念板块）· 每板块前3个股 · 同花顺数据中心 + 同花顺官方个股资金流核对</p>
+        <p class="section-sub">同花顺 App「板块主力净流入」口径（超大单＋大单净额）· 行业板块按主力净流入降序 TOP5（不含概念板块）· 每板块主力净流入前3个股 · 东方财富同源数据校验</p>
       </div>
       <span class="rc-auto" id="sectorFlowDate">--</span>
     </div>
@@ -98,7 +98,7 @@
           <tbody id="etfBody"></tbody>
         </table>
       </div>
-      <div class="etf-note">ETF 信号按其跟踪指数判定：指数收盘价站上 MA5 / MA20 视为多头，跌破则规避；距MA5/距MA20 为指数收盘价相对均线的偏离，均线取同花顺官方指数日线。同花顺 App 口径不提供指数级主力净流入，该列暂不展示（已移除原 iFinD 代理值），仅供复盘参考。</div>
+      <div class="etf-note">本看板单独采用东方财富口径：主力净流入列取东方财富 ETF 主力净额（超大单＋大单净额，亿元），与同花顺 App 口径独立；ETF 信号按其跟踪指数判定，指数收盘价站上 MA5 / MA20 视为多头，跌破则规避，均线取同花顺官方指数日线。仅供复盘参考。</div>
     </div>
   </section>
 
@@ -107,7 +107,7 @@
     <div class="section-head">
       <div>
         <h2 class="section-title">分层选股 · 从稳健到激进</h2>
-        <p class="section-sub">按周期定制复盘列 · 搜索框可查全A股5000+只 · 现价/涨跌幅/均线均由同花顺官方日线与收盘行情核对；表内「资金流入」为同花顺官方个股资金流净额，与 TOP5 板块榜同为「同花顺 App 主力净流入」口径，每日同步更新</p>
+        <p class="section-sub">按周期定制复盘列 · 搜索框可查全A股5000+只 · 点击股票名称直达同花顺 App 分时走势图 · 现价/涨跌幅/均线均由同花顺官方日线与收盘行情核对；表内「资金流入」为同花顺官方个股资金流净额，与板块榜同属资金流向体系</p>
       </div>
       <div class="picker-tools">
         <label class="toggle-filter"><input type="checkbox" id="onlyAbove"><span>只看多头（站上20日线）</span></label>
@@ -152,21 +152,14 @@
     <div class="section-head">
       <div>
         <h2 class="section-title">每日复盘工作台</h2>
-        <p class="section-sub">收盘后 5 分钟：判环境 → 读大盘复盘 → 看博主观点 · 数据自动汇总</p>
+        <p class="section-sub">收盘后 5 分钟：读大盘复盘 → 看博主观点 · 今日环境判定已移至大盘风控仪表盘</p>
       </div>
       <div class="review-actions">
         <button class="btn btn-primary" id="copyReviewBtn">复制复盘摘要</button>
       </div>
     </div>
 
-    <!-- 今日环境判定 -->
-    <div class="review-card review-card-full" id="envCard">
-      <div class="review-card-head"><span class="rc-icon">①</span><h3>今日环境判定</h3><span class="rc-auto">自动</span></div>
-      <div class="env-verdict" id="envVerdict">--</div>
-      <div class="env-metrics" id="envMetrics"></div>
-      <div class="env-note" id="envNote"></div>
-    </div>
-
+    <!-- 今日环境判定已迁移至大盘风控仪表盘 -->
     <!-- 高关注博主复盘观点 -->
     <div class="review-card review-card-full" id="zhReviewCard">
       <div class="review-card-head">
@@ -248,9 +241,9 @@
   <button class="a2hs-close" id="a2hsClose" aria-label="关闭">×</button>
 </div>
 
-<script src="data/data.js?v=9"></script>
-<script src="data/extra.js?v=9"></script>
-<script src="js/app.js?v=9"></script>
+<script src="data/data.js?v=10"></script>
+<script src="data/extra.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
 <script>
 /* PWA：注册 Service Worker（离线可用 + 数据网络优先），仅在 http(s) 下生效 */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

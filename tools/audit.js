@@ -96,7 +96,13 @@ ck('分层选股资金流入每日更新', F.stockFlowDate === D.meta.tradeDate 
   String(F.stockFlowDate) + '/' + Object.keys(F.stockFlow || {}).length);
 ck('大盘概览为同花顺 App 盘面口径', /同花顺 App 盘面口径/.test((D.overview || {}).breadth || ''), (D.overview || {}).breadth);
 ck('大盘复盘注明同花顺 App 口径', /同花顺 App 口径/.test((D.marketReview || {}).sourceNote || ''), (D.marketReview || {}).sourceNote);
-ck('ETF 已移除 iFinD 代理值', Object.keys(F.etfFlow || {}).length === 0);
+ck('ETF 采用东方财富主力净额', Object.keys(F.etfFlow || {}).length >= 3 && /东方财富/.test(F.etfFlowSource || ''), String(Object.keys(F.etfFlow || {}).length));
+ck('资金榜与 App 快照数值一致', (function(){
+  var snap = require('../data/appFlowSnapshot.json');
+  if (snap.date !== D.meta.tradeDate) return false;
+  var a = snap.sectors, b = F.sectors || [];
+  return a.length === 5 && b.length === 5 && a.every(function(x,i){ return x.name === b[i].name && Math.abs(x.net - b[i].net) < 0.005; });
+})());
 
 // 7. 复盘内容完整性
 ck('大盘复盘 metrics4/paragraphs5', (D.marketReview.metrics || []).length === 4 && (D.marketReview.paragraphs || []).length === 5);

@@ -15,36 +15,46 @@
   var fmt = function (n, d) { return n == null ? '—' : Number(n).toFixed(d == null ? 2 : d); };
   var pct = function (n) { return (n == null ? '—' : (n >= 0 ? '+' : '') + fmt(n, 2) + '%'); };
   var cls = function (n) { return n == null ? 'flat' : (n >= 0 ? 'up' : 'down'); };
-  var thsq = function (code) {
-    return 'https://stockpage.10jqka.com.cn/' + String(code).replace(/\D/g, '').slice(-6) + '/';
-  };
+  // 同花顺官方跳转协议 jumpFenshi(stockcode, marketid)：webid 2205=分时页。
+  // marketid 33=沪深A股，16=沪市指数(1A0001/1B0688)，32=深市指数(399001/399006)。
+  // 指数必须用同花顺指数代码，不能把 1A0001 简化成 000001（那是平安银行）。
+  function thsTarget(code) {
+    var c = String(code == null ? '' : code).trim().toUpperCase();
+    if (/^1[AB]\d{4}$/.test(c)) {
+      return { code: c, market: '16', web: 'https://stockpage.10jqka.com.cn/' + c + '/' };
+    }
+    if (/^(399|899)\d{3}$/.test(c)) {
+      return { code: c, market: '32', web: 'https://stockpage.10jqka.com.cn/' + c + '/' };
+    }
+    c = c.replace(/\D/g, '').slice(-6);
+    return { code: c, market: '33', web: 'https://stockpage.10jqka.com.cn/' + c + '/' };
+  }
+  var thsq = function (code) { return thsTarget(code).web; };
 
-  // ---------- 同花顺 App 唤起：手机 / iPad 点击直达 App 分时走势图 ----------
-  // 同花顺官方跳转协议：webid 2205=分时页 / 2216=K线页，marketid 33=沪深A股。
-  // iOS 用官方 Universal Link（App 已安装则由 App 接管），Android 用 amihexin:// scheme。
+  // ---------- 同花顺 App 唤起：手机 / iPad 点击直达对应分时走势图 ----------
+  // 全部平台统一用官方 amihexin:// 带参数 scheme（backWash open("3") 同款），
+  // 不再经过 sjcg.html Universal Link：该页面 JS 会跳无参数 amihexin:// 导致丢失分时参数。
   var THS_MOBILE = /iPhone|iPad|iPod|Android|HarmonyOS/i.test(navigator.userAgent);
-  var THS_ULINK = 'https://backwash.10jqka.com.cn/universalLink/sjcg.html';
-  function thsAppUrl(code) {
-    var c = String(code).replace(/\D/g, '').slice(-6);
-    var query = 'webid=2205&stockcode=' + c + '&marketid=33';
-    return /iPhone|iPad|iPod/i.test(navigator.userAgent)
-      ? THS_ULINK + '?' + query : 'amihexin://' + query;
+  function thsAppUrl(t) {
+    return 'amihexin://webid=2205&stockcode=' + t.code + '&marketid=' + t.market;
   }
   document.addEventListener('click', function (ev) {
     if (!THS_MOBILE || ev.defaultPrevented || ev.metaKey || ev.ctrlKey) return;
     var node = ev.target;
     var a = node && node.closest ? node.closest('a[href*="stockpage.10jqka.com.cn"]') : null;
     if (!a) return;
-    var m = (a.getAttribute('href') || '').match(/(\d{6})/);
+    var href = a.getAttribute('href') || '';
+    var m = href.match(/stockpage\.10jqka\.com\.cn\/([^/?#]+)/);
     if (!m) return;
+    var t = thsTarget(decodeURIComponent(m[1]));
+    if (!t.code) return;
     ev.preventDefault();
-    var fallback = a.getAttribute('href');
     var started = Date.now();
-    try { window.location.href = thsAppUrl(m[1]); } catch (err) { /* 忽略 */ }
+    try { window.location.href = thsAppUrl(t); } catch (err) { /* 忽略 */ }
     // 未成功唤起（页面仍可见）时自动回退同花顺网页版走势图
     setTimeout(function () {
       if (!document.hidden && Date.now() - started < 4000) {
-        window.open(fallback, '_blank', 'noopener');
+        window.open(href, '_blank', 'noopener');
       }
     }, 1300);
   }, true);
@@ -127,11 +137,8 @@
     pill.textContent = D.overview.stance;
     pill.className = 'stance-pill ' + (D.overview.stanceLevel || 'caution');
 
-    var ov = D.overview;
-    $('adviceBox').innerHTML =
-      '<div class="ab-title">仓位建议 · ' + ov.aboveCount + '/' + ov.totalCount + ' 核心指数站上20日线</div>' +
-      '<p>' + ov.advice + '</p>' +
-      '<div class="ab-breadth">' + ov.breadth + '</div>';
+    // 原「仓位建议 · N/4 核心指数站上20日线」内容已移除，此框现承载「今日环境判定」
+    renderEnvVerdict();
   }
 
   // ---------- 当日资金净流入 TOP5 板块（替代原今日操作速览） ----------
@@ -169,7 +176,7 @@
 
   // ---------- 每日复盘工作台 ----------
   function renderReview() {
-    renderEnvVerdict();
+    // 今日环境判定已迁移至大盘风控仪表盘（adviceBox）
     renderSummary();
     renderZhReview();
   }
@@ -200,15 +207,17 @@
       note = '四大指数全面跌破20日线，空头行情。按体系应空仓或极低仓位，停止逆势操作，等待趋势修复。';
     }
 
-    var box = $('envVerdict');
-    box.className = 'env-verdict ' + level;
-    box.textContent = verdict;
-
-    $('envMetrics').innerHTML =
-      '<div class="env-metric"><div class="em-val">' + above + '/' + total + '</div><div class="em-label">站上20日线</div></div>' +
-      '<div class="env-metric"><div class="em-val ' + (ups >= total / 2 ? 'up' : 'down') + '">' + ups + '/' + total + '</div><div class="em-label">今日上涨</div></div>' +
-      '<div class="env-metric"><div class="em-val flat">' + fmt(ratio * 100, 0) + '%</div><div class="em-label">多头占比</div></div>';
-    $('envNote').textContent = note;
+    var box = $('adviceBox');
+    box.className = 'advice-box env-card';
+    box.innerHTML =
+      '<div class="ab-title">今日环境判定 <span class="rc-auto">自动</span></div>' +
+      '<div class="env-verdict ' + level + '" id="envVerdict">' + verdict + '</div>' +
+      '<div class="env-metrics" id="envMetrics">' +
+        '<div class="env-metric"><div class="em-val">' + above + '/' + total + '</div><div class="em-label">站上20日线</div></div>' +
+        '<div class="env-metric"><div class="em-val ' + (ups >= total / 2 ? 'up' : 'down') + '">' + ups + '/' + total + '</div><div class="em-label">今日上涨</div></div>' +
+        '<div class="env-metric"><div class="em-val flat">' + fmt(ratio * 100, 0) + '%</div><div class="em-label">多头占比</div></div>' +
+      '</div>' +
+      '<div class="env-note" id="envNote">' + note + '</div>';
   }
 
   function escHtml(s) {
@@ -623,7 +632,9 @@
     }
     if (col.key === 'name') {
       var tag = isNewIn(stock.code, s) ? '<span class="diff-new" title="较前一交易日新纳入">新</span>' : '';
-      return '<span class="' + col.cls + '">' + stock.name + '</span>' + tag;
+      return '<a class="stock-name-link" href="' + thsq(stock.code) + '" target="_blank" rel="noopener" '
+        + 'title="点击跳转同花顺 App 查看 ' + stock.name + ' 分时走势图">'
+        + '<span class="' + col.cls + '">' + stock.name + '</span></a>' + tag;
     }
     if (col.key === 'cap') { var fc = fu(stock.code); return capCell(fc ? fc.cap : null); }
     if (col.key === 'debt') {

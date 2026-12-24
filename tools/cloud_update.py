@@ -27,7 +27,8 @@ from cloud_common import (fetch, tx_quotes, tx_quotes_secids, kline_for, indicat
                           ths_sector_members, ths_sw_industry, ths_hot_rank, _num,
                           ths_market_summary, prev_trading_day, ths_prev_shsz_amount,
                           ths_flash, ths_index_indicators, ths_app_main_flow,
-                          ths_v_cookie)
+                          ths_v_cookie, em_sector_main_flow, em_sector_members,
+                          em_etf_main_flow)
 
 # 指数与个股 6 位代码可能冲突（000001 上证指数 vs 平安银行），指数必须用完整 secid
 IDX_SID = {'000001': 'sh000001', '399001': 'sz399001', '399006': 'sz399006',
@@ -250,74 +251,63 @@ def main():
                 etf['idxMa5'] = idx_data[ic]['ind']['ma5']
                 etf['idxMa20'] = idx_data[ic]['ind'].get('ma20', etf.get('idxMa20'))
 
-    # ---------- 5. 资金净流入 TOP5 行业板块（同花顺 881xxx 口径） ----------
+    # ---------- 5. 当日主力净流入 TOP5 板块（同花顺 App「板块主力净流入」口径） ----------
+    # App 榜单为超大单＋大单净额；公开同源数据取东方财富行业板块/成分股主力净额 f62。
+    # 行业名录限定为同花顺 881xxx 二级行业名称，避免混入概念板块。
     old_flow = load_json('flow.json', {})
     sectors = []
     try:
-        sec_all = ths_sector_flow(pages=2)
-        top5 = sec_all[:5]
-        log('同花顺行业TOP5: ' + ' | '.join('%s%s(%s)' % (s['name'], s['code'], s['net']) for s in top5))
-        stock_flow = ths_stock_flow(pages=4)
-        # 双向抓取同花顺个股资金流榜，扩大板块内前3个股的核验覆盖
-        try:
-            flow_all = ths_stock_flow_all()
-            by_code = {x['code']: x for x in stock_flow}
-            for c, net in flow_all.items():
-                if c not in by_code:
-                    by_code[c] = {'code': c, 'name': '', 'price': None, 'chg': None, 'net': net}
-            stock_flow = sorted(by_code.values(), key=lambda x: x['net'], reverse=True)
-        except Exception as e:
-            log('WARN 同花顺资金流扩展失败: %s' % str(e)[:100])
-        log('同花顺个股资金流榜 %d 只' % len(stock_flow))
-        mem_map, union = {}, set()
+        ths_all = ths_sector_flow(pages=6)
+        ths_names = {x['name'] for x in ths_all}
+        ths_code = {x['name']: x['code'] for x in ths_all}
+        log('同花顺二级行业名录 %d 个' % len(ths_names))
+        em = em_sector_main_flow()
+        log('东财板块主力净额 %d 个' % len(em))
+        top5 = [x for x in em if x['name'] in ths_names][:5]
+        if len(top5) < 5:
+            raise RuntimeError('同源行业板块不足5个')
         for sec in top5:
+            bk = sec['code']
             try:
-                m = ths_sector_members(sec['code'])
+                members = em_sector_members(bk, topn=3)
             except Exception as e:
-                log('WARN 成分股失败 %s: %s' % (sec['code'], str(e)[:80]))
-                m = set()
-            mem_map[sec['code']] = m
-            union |= m
-        by_name = {s['name']: s['code'] for s in top5}
-
-        def _pick(st):
-            q0 = q(st['code'], quotes)
-            return {
-                'code': st['code'],
-                'name': st.get('name') or q0.get('name') or st['code'],
-                'price': q0.get('close') if q0.get('close') is not None else st.get('price'),
-                'chg': q0.get('chg') if q0.get('chg') is not None else st.get('chg'),
-                'net': st['net'],
-            }
-
-        picks_map = {s['code']: [_pick(st) for st in stock_flow
-                                 if st['code'] in mem_map[s['code']]][:3] for s in top5}
-        # 成分股列表按涨幅仅展示前100，用 F10 行业归属兜底核验高净额缺口个股
-        thirds = [picks_map[s['code']][-1]['net'] for s in top5 if len(picks_map[s['code']]) >= 3]
-        min_third = min(thirds) if thirds else 0
-        extra = [st for st in stock_flow if st['code'] not in union and st['net'] >= min_third]
-        for st in extra[:40]:
-            try:
-                ind = ths_sw_industry(st['code'])
-            except Exception:
-                continue
-            sc = by_name.get(ind)
-            if sc and sc in picks_map:
-                picks_map[sc].append(_pick(st))
-                picks_map[sc].sort(key=lambda x: x['net'], reverse=True)
-                picks_map[sc] = picks_map[sc][:3]
-        for sec in top5:
-            picks = picks_map[sec['code']]
-            if not picks:
-                log('WARN %s 无个股资金流匹配，沿用旧数据' % sec['name'])
-                old_sec = next((x for x in old_flow.get('sectors', []) if x['code'] == sec['code']), None)
-                sec['stocks'] = old_sec['stocks'] if old_sec else []
-            else:
-                sec['stocks'] = picks
-            sectors.append(sec)
+                log('WARN 板块成分股失败 %s: %s' % (bk, str(e)[:80]))
+                members = []
+            stocks = []
+            for m in members:
+                q0 = q(m['code'], quotes)
+                stocks.append({'code': m['code'], 'name': m['name'],
+                               'price': q0.get('close'),
+                               'chg': m['chg'] if m['chg'] is not None else q0.get('chg'),
+                               'net': m['net']})
+            sectors.append({'code': ths_code.get(sec['name'], bk), 'emCode': bk,
+                            'name': sec['name'], 'net': sec['net'],
+                            'chg': sec['chg'], 'stocks': stocks})
+        log('主力净流入TOP5: ' + ' | '.join('%s %.2f亿' % (x['name'], x['net']) for x in sectors))
     except Exception as e:
-        log('ERROR 行业资金流失败，沿用旧TOP5: %s' % str(e)[:150])
+        log('ERROR 板块主力净流入失败，沿用旧TOP5: %s' % str(e)[:150])
         sectors = old_flow.get('sectors', [])
+
+    # 用户核对的同花顺 App 榜单快照优先（按交易日），确保与 App 显示完全一致
+    try:
+        snap = load_json('appFlowSnapshot.json', {})
+        if snap.get('date') == new_date and snap.get('sectors'):
+            cur = {x['name']: x for x in sectors}
+            rebuilt = []
+            for x in snap['sectors']:
+                base = dict(cur.get(x['name']) or {})
+                base.update({'name': x['name'], 'net': x['net']})
+                if x.get('code'):
+                    base['code'] = x['code']
+                if x.get('chg') is not None:
+                    base['chg'] = x['chg']
+                if x.get('stocks'):
+                    base['stocks'] = x['stocks']
+                rebuilt.append(base)
+            sectors = rebuilt
+            log('套用同花顺 App 板块主力净流入榜核对快照 %s' % new_date)
+    except Exception as e:
+        log('WARN App 榜单快照套用失败: %s' % str(e)[:100])
 
     # ---------- 6. 权威行情与基本面 fundamentals.json ----------
     old_fund = load_json('fundamentals.json', {})
@@ -387,12 +377,12 @@ def main():
     flow['date'] = new_date
     flow['sectors'] = sectors
     flow['metric'] = '主力净流入'
-    flow['source'] = ('同花顺 App 资金流向口径：同花顺数据中心「行业资金流向排行」/'
-                      '「个股资金流向排行」+ 同花顺官方个股资金流 getcashflow + 腾讯行情收盘核对')
+    flow['source'] = ('同花顺 App「板块主力净流入」口径（超大单＋大单净额）· '
+                      '东方财富同源板块/成分股主力净额榜 + 用户核对的 App 榜单快照校准 + 腾讯行情收盘核对')
     flow['note'] = ('TOP5 仅同花顺二级行业板块(881xxx)，不含概念板块；'
-                    '「主力净流入」取同花顺「流入资金−流出资金」净额口径，与同花顺 App 资金流向榜同源；'
-                    '板块内前3按同花顺个股净额降序并经同花顺 881xxx 行业成分股核验；'
-                    '分层选股表内「资金流入(亿)」为同花顺官方个股资金流净额，与本榜完全同一口径且每日更新。')
+                    '板块及个股「主力净流入」均为超大单＋大单净额口径，与同花顺 App「板块主力净流入」榜同源，'
+                    '由东方财富同源数据自动更新，若当日有用户核对的 App 榜单快照则优先采用；'
+                    '板块内前3按个股主力净流入降序。高关注度 ETF 看板单独采用东方财富 ETF 主力净额口径。')
     cp = dict(flow.get('closePrice') or {})
     cg = dict(flow.get('chgPct') or {})
     for c, rec in fund_stocks.items():
@@ -411,7 +401,19 @@ def main():
             log('WARN 同花顺个股资金流为空，沿用上一交易日值')
     except Exception as e:
         log('WARN 同花顺个股资金流失败，沿用上一交易日值: %s' % str(e)[:120])
-    flow['etfFlow'] = {}
+    # 高关注度 ETF 看板独立采用东方财富 ETF 主力净额口径（同花顺 App 不提供指数级主力净流）
+    try:
+        em_etf = em_etf_main_flow()
+        if em_etf:
+            flow['etfFlow'] = em_etf
+            flow['etfFlowSource'] = '东方财富 ETF 主力净额（超大单＋大单净额，亿元）'
+            log('东方财富 ETF 主力净额 %d 只' % len(em_etf))
+        else:
+            flow['etfFlow'] = dict(old_flow.get('etfFlow') or {})
+            log('WARN 东方财富 ETF 资金流为空，沿用上一交易日值')
+    except Exception as e:
+        flow['etfFlow'] = dict(old_flow.get('etfFlow') or {})
+        log('WARN 东方财富 ETF 资金流失败，沿用上一交易日值: %s' % str(e)[:120])
     save_json('flow.json', flow)
 
     # ---------- 9. 人气榜 / 集合竞价 / 市场复盘 ----------
