@@ -374,18 +374,29 @@ def ths_hot_rank():
 # 同花顺 App 口径：盘面统计 / 指数均线 / 主力净流入
 # ---------------------------------------------------------------------------
 
+_V_COOKIE = None
+
+
 def ths_v_cookie():
-    """用同花顺官方 chameleon 算法生成 hexin-v（依赖同目录 ths.js 与 node）。"""
+    """用同花顺官方 chameleon 算法生成 hexin-v（依赖同目录 ths.js 与 node）。
+
+    同一次更新进程内只生成一次并复用，避免逐只查询时反复启动 node。
+    """
+    global _V_COOKIE
+    if _V_COOKIE is not None:
+        return _V_COOKIE
     js = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ths.js')
     if not os.path.exists(js):
+        _V_COOKIE = ''
         return ''
     try:
-        return subprocess.check_output(
+        _V_COOKIE = subprocess.check_output(
             ['node', '-e',
              "eval(require('fs').readFileSync(process.argv[1],'utf8'));process.stdout.write(v())",
              js], stderr=subprocess.DEVNULL, timeout=25).decode('utf-8', 'ignore').strip()
     except Exception:
-        return ''
+        _V_COOKIE = ''
+    return _V_COOKIE
 
 
 def ths_flash(retries=3):
