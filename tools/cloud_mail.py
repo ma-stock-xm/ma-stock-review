@@ -38,12 +38,21 @@ def main():
     with open(body_file, encoding='utf-8') as f:
         body = f.read()
     site = os.environ.get('SITE_URL', '').strip()
+    fallback = 'https://ma-stock-review.app.workbuddy.host/?sharecode=IFWNWQWBZQ'
     repo = os.environ.get('GITHUB_REPOSITORY', '').strip()
     if not site and repo and '/' in repo:
         owner, name = repo.split('/', 1)
-        site = 'https://%s.github.io/%s/' % (owner, name)
+        pages = 'https://%s.github.io/%s/' % (owner, name)
+        # Pages 尚未开启时回退到已上线看板，避免邮件里给出 404 链接
+        import urllib.request
+        try:
+            req = urllib.request.Request(pages, headers={'User-Agent': 'workbuddy'})
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                site = pages if resp.status == 200 else fallback
+        except Exception:
+            site = fallback
     if not site:
-        site = 'https://ma-stock-review.app.workbuddy.host/?sharecode=IFWNWQWBZQ'
+        site = fallback
     old = '在线看板：https://ma-stock-review.app.workbuddy.host/?sharecode=IFWNWQWBZQ'
     if old in body:
         body = body.replace(old, '在线看板：' + site)
