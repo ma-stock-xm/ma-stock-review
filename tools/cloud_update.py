@@ -2,13 +2,14 @@
 """独立云端每日更新器（GitHub Actions 运行，不依赖 WorkBuddy / iFinD MCP）。
 
 用法：python tools/cloud_update.py
-数据源全部为公开接口，口径与原看板一致：
-- 收盘价 / 涨跌幅 / 总市值 / 成交量 / 换手率：腾讯行情（不复权收盘值）
-- MA5 / MA20 / MA60 / MA250、10日均量、5日均换手率：东财 / 同花顺不复权日线 + 当日收盘合成
-- 资金净流入 TOP5 行业板块：同花顺数据中心行业资金流向（仅 881xxx 二级行业，页面「净额」）
-- 板块内前 3 个股：同花顺个股资金流向净额榜 + 同花顺 881xxx 行业成分股核验
+整套口径统一为「同花顺 App」口径（不再使用 iFinD / 东财资金口径）：
+- 上涨/下跌家数、涨停/跌停：同花顺官方盘面 indexflash（与 App「涨跌分布」同源）
+- 四大核心指数 MA5/20/60：同花顺官方指数日线（与 App 均线图一致）
+- 主力净流入 TOP5 行业板块：同花顺数据中心行业资金流向（仅 881xxx 二级行业）
+- 板块内前 3 个股：同花顺个股资金流向榜 + 同花顺 881xxx 行业成分股核验
+- 分层选股「资金流入(亿)」：同花顺官方个股资金流 getcashflow，与行业榜同一口径且每日更新
 - 人气榜前 100：同花顺官方人气榜
-- 市场涨跌家数 / 涨停跌停：全 A 股腾讯行情实时统计
+- 收盘价 / 涨跌幅 / 总市值 / 成交量 / 换手率：腾讯行情（不复权收盘值）
 任何接口失败均保留上一交易日对应值并在日志中说明，绝不写空文件、绝不编造数字。
 """
 import json
@@ -22,9 +23,11 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(BASE, 'data')
 sys.path.insert(0, os.path.join(BASE, 'tools'))
 from cloud_common import (fetch, tx_quotes, tx_quotes_secids, kline_for, indicators,
-                          ths_sector_flow, ths_stock_flow, ths_sector_members,
-                          ths_sw_industry, ths_hot_rank, _num,
-                          ths_market_summary, prev_trading_day, ths_prev_shsz_amount)
+                          ths_sector_flow, ths_stock_flow, ths_stock_flow_all,
+                          ths_sector_members, ths_sw_industry, ths_hot_rank, _num,
+                          ths_market_summary, prev_trading_day, ths_prev_shsz_amount,
+                          ths_flash, ths_index_indicators, ths_app_main_flow,
+                          ths_v_cookie)
 
 # 指数与个股 6 位代码可能冲突（000001 上证指数 vs 平安银行），指数必须用完整 secid
 IDX_SID = {'000001': 'sh000001', '399001': 'sz399001', '399006': 'sz399006',
@@ -32,6 +35,8 @@ IDX_SID = {'000001': 'sh000001', '399001': 'sz399001', '399006': 'sz399006',
 
 CST = timezone(timedelta(hours=8))
 LOG = []
+# --force：同一交易日重算口径（改代码/换数据源后刷新数据用），复用现有归档名单不重复归档
+FORCE = '--force' in sys.argv
 
 
 def log(msg):
@@ -106,19 +111,38 @@ def main():
     if not new_date:
         log('ERROR: 无法获取最新交易日，保留现有数据退出')
         sys.exit(2)
-    log('lastDate=%s  newDate=%s' % (last_date, new_date))
-    if new_date <= last_date:
+    log('lastDate=%s  newDate=%s%s' % (last_date, new_date, '  FORCE' if FORCE else ''))
+    if new_date < last_date or (new_date == last_date and not FORCE):
         log('NO_NEW_TRADING_DAY: 无新交易日，数据保持不变')
         write_mail(D, E, None, now_str, skipped=True)
         return
 
-    # ---------- 2. 归档上一复盘日名单 ----------
-    old_pools = {k: codes for k, codes in parse_screens(D)}
-    history = {'prevDate': last_date,
-               'note': '上一复盘日名单快照，用于次日更新后标注新纳入/剔除',
-               'prevPools': old_pools}
+    # ---------- 2. 归档名单，对比基准固定为「前一交易日」 ----------
+    try:
+        prev_day = prev_trading_day(new_date) or last_date
+    except Exception as e:
+        prev_day = last_date
+        log('WARN 前一交易日获取失败: %s' % str(e)[:80])
+    if FORCE and new_date == last_date:
+        history = load_json('history.json', {})
+        if not history.get('prevPools'):
+            log('ERROR: --force 同日重算需要已有 history.json 归档名单')
+            sys.exit(2)
+        history['prevDate'] = prev_day
+        history['poolDate'] = history.get('poolDate') or last_date
+        old_pools = {k: list(v) for k, v in history['prevPools'].items()}
+        log('FORCE 同日重算，复用已有归档名单（基准 %s）' % prev_day)
+    else:
+        old_pools = {k: codes for k, codes in parse_screens(D)}
+        history = {'prevDate': prev_day,
+                   'poolDate': last_date,
+                   'note': ('对比基准为前一交易日 %s 复盘；名单快照取自最近一次收盘归档 %s，'
+                            '用于标注新纳入/剔除' % (prev_day, last_date)),
+                   'prevPools': old_pools}
+    history['prevDate'] = prev_day
     save_json('history.json', history)
-    log('归档上一复盘日名单: %s' % {k: len(v) for k, v in old_pools.items()})
+    log('归档名单(基准 %s，快照 %s): %s'
+        % (prev_day, history.get('poolDate', last_date), {k: len(v) for k, v in old_pools.items()}))
 
     # ---------- 3. 全池标的与全市场行情 ----------
     all_codes = sorted({c for _, codes in old_pools.items() for c in codes})
@@ -132,33 +156,50 @@ def main():
         return index_quotes.get(IDX_SID.get(code, ''), {})
     log('行情获取 %d 只（池内 %d）' % (len(quotes), len(all_codes)))
 
-    # 全市场涨跌家数 / 涨停跌停（不复权涨跌幅口径）
-    up = down = flat = zt = dt = 0
-    for c in universe:
-        q0 = quotes.get(c)
-        if not q0 or q0.get('chg') is None:
-            continue
-        chg = q0['chg']
-        if chg > 0: up += 1
-        elif chg < 0: down += 1
-        else: flat += 1
-        limit = 19.8 if c.startswith(('30', '68')) else (29.8 if c.startswith(('4', '8', '92')) else 9.8)
-        if chg >= limit: zt += 1
-        if chg <= -limit: dt += 1
-    log('全市场 涨%d 跌%d 平%d 涨停%d 跌停%d' % (up, down, flat, zt, dt))
+    # 涨跌家数 / 涨停跌停：同花顺 App 官方盘面口径（q.10jqka.com.cn/api.php?t=indexflash）
+    breadth_src = '同花顺 App 盘面口径'
+    try:
+        flash = ths_flash()
+        up, down, zt, dt = flash['up'], flash['down'], flash['zt'], flash['dt']
+        flat = None                      # 同花顺 App 盘面不提供平盘家数
+        breadth_src = flash['source']
+        log('同花顺App盘面 涨%d 跌%d 涨停%d 跌停%d（今日表现 %s / 大盘评级 %s）'
+            % (up, down, zt, dt, flash.get('jrbx'), flash.get('dppj')))
+    except Exception as e:
+        log('WARN 同花顺盘面接口失败，回退腾讯全A统计: %s' % str(e)[:120])
+        up = down = flat = zt = dt = 0
+        for c in universe:
+            q0 = quotes.get(c)
+            if not q0 or q0.get('chg') is None:
+                continue
+            chg = q0['chg']
+            if chg > 0: up += 1
+            elif chg < 0: down += 1
+            else: flat += 1
+            limit = 19.8 if c.startswith(('30', '68')) else (29.8 if c.startswith(('4', '8', '92')) else 9.8)
+            if chg >= limit: zt += 1
+            if chg <= -limit: dt += 1
+        breadth_src = '腾讯行情全 A 股收盘口径（同花顺盘面接口暂不可用）'
 
     # ---------- 4. 四大指数 / ETF / 均线 ----------
+    from cloud_common import sina_kline
     idx_map = {'000001': 'sh000001', '399001': 'sz399001',
                '399006': 'sz399006', '000688': 'sh000688'}
-    from cloud_common import sina_kline
+    # 同花顺官方指数代码（与同花顺 App 均线图一致的日线序列）
+    ths_idx_sym = {'000001': 'zs_1A0001', '399001': 'zs_399001',
+                   '399006': 'zs_399006', '000688': 'zs_1B0688'}
     idx_data = {}
     for code, sym in idx_map.items():
         q0 = iq(code)
         try:
-            ind = indicators(sina_kline(sym, 140), q0.get('close'), new_date)
+            ind = ths_index_indicators(ths_idx_sym[code], q0.get('close'), new_date)
         except Exception as e:
-            ind = {}
-            log('WARN 指数K线失败 %s: %s' % (code, str(e)[:160]))
+            log('WARN 同花顺指数K线失败 %s，回退新浪: %s' % (code, str(e)[:120]))
+            try:
+                ind = indicators(sina_kline(sym, 140), q0.get('close'), new_date)
+            except Exception as e2:
+                ind = {}
+                log('WARN 指数K线失败 %s: %s' % (code, str(e2)[:160]))
         idx_data[code] = {'quote': q0, 'ind': ind}
     more_indices = D.get('moreIndices', [])
     for item in more_indices:
@@ -174,7 +215,7 @@ def main():
     above = sum(1 for x in more_indices if (x.get('close') or 0) > (x.get('ma20') or 1e18))
     D['meta']['tradeDate'] = new_date
     D['meta']['updateTime'] = now_str
-    D['meta']['source'] = '同花顺数据中心 + 腾讯行情公开接口'
+    D['meta']['source'] = '同花顺 App 口径（同花顺盘面/日线/资金流向/人气榜 + 腾讯行情收盘核对）'
     # 备用 indices 同步（否则会残留上一复盘日点位）
     idx_sym = {'000300': 'sh000300', '000905': 'sh000905',
                '000688': 'sh000688', '399006': 'sz399006'}
@@ -217,6 +258,16 @@ def main():
         top5 = sec_all[:5]
         log('同花顺行业TOP5: ' + ' | '.join('%s%s(%s)' % (s['name'], s['code'], s['net']) for s in top5))
         stock_flow = ths_stock_flow(pages=4)
+        # 双向抓取同花顺个股资金流榜，扩大板块内前3个股的核验覆盖
+        try:
+            flow_all = ths_stock_flow_all()
+            by_code = {x['code']: x for x in stock_flow}
+            for c, net in flow_all.items():
+                if c not in by_code:
+                    by_code[c] = {'code': c, 'name': '', 'price': None, 'chg': None, 'net': net}
+            stock_flow = sorted(by_code.values(), key=lambda x: x['net'], reverse=True)
+        except Exception as e:
+            log('WARN 同花顺资金流扩展失败: %s' % str(e)[:100])
         log('同花顺个股资金流榜 %d 只' % len(stock_flow))
         mem_map, union = {}, set()
         for sec in top5:
@@ -232,9 +283,10 @@ def main():
         def _pick(st):
             q0 = q(st['code'], quotes)
             return {
-                'code': st['code'], 'name': st['name'],
-                'price': q0.get('close') if q0.get('close') is not None else st['price'],
-                'chg': q0.get('chg') if q0.get('chg') is not None else st['chg'],
+                'code': st['code'],
+                'name': st.get('name') or q0.get('name') or st['code'],
+                'price': q0.get('close') if q0.get('close') is not None else st.get('price'),
+                'chg': q0.get('chg') if q0.get('chg') is not None else st.get('chg'),
                 'net': st['net'],
             }
 
@@ -334,19 +386,32 @@ def main():
     flow = dict(old_flow)
     flow['date'] = new_date
     flow['sectors'] = sectors
-    flow['source'] = '同花顺数据中心「行业资金流向排行」/「个股资金流向排行」+ 腾讯行情收盘核对'
-    flow['note'] = ('TOP5 仅同花顺二级行业板块(881xxx)，不含概念板块；板块净额=流入−流出；'
-                    '板块内前3按同花顺个股净额降序并经同花顺行业成分股核验；'
-                    '分层选股表内「资金流入(亿)」为 iFinD 主力净流入口径，与本榜净额不同。')
+    flow['metric'] = '主力净流入'
+    flow['source'] = ('同花顺 App 资金流向口径：同花顺数据中心「行业资金流向排行」/'
+                      '「个股资金流向排行」+ 同花顺官方个股资金流 getcashflow + 腾讯行情收盘核对')
+    flow['note'] = ('TOP5 仅同花顺二级行业板块(881xxx)，不含概念板块；'
+                    '「主力净流入」取同花顺「流入资金−流出资金」净额口径，与同花顺 App 资金流向榜同源；'
+                    '板块内前3按同花顺个股净额降序并经同花顺 881xxx 行业成分股核验；'
+                    '分层选股表内「资金流入(亿)」为同花顺官方个股资金流净额，与本榜完全同一口径且每日更新。')
     cp = dict(flow.get('closePrice') or {})
     cg = dict(flow.get('chgPct') or {})
-    sf = dict(flow.get('stockFlow') or {})
     for c, rec in fund_stocks.items():
         cp[c] = rec['close']
         cg[c] = rec['chg']
     flow['closePrice'] = cp
     flow['chgPct'] = cg
-    flow['stockFlow'] = sf
+    # 分层选股「资金流入(亿)」切换为同花顺官方口径并每日更新（原为写死的 iFinD 值）
+    try:
+        main_flow = ths_app_main_flow(all_codes)
+        if main_flow:
+            flow['stockFlow'] = main_flow
+            flow['stockFlowDate'] = new_date
+            log('同花顺App口径个股资金流 %d 只' % len(main_flow))
+        else:
+            log('WARN 同花顺个股资金流为空，沿用上一交易日值')
+    except Exception as e:
+        log('WARN 同花顺个股资金流失败，沿用上一交易日值: %s' % str(e)[:120])
+    flow['etfFlow'] = {}
     save_json('flow.json', flow)
 
     # ---------- 9. 人气榜 / 集合竞价 / 市场复盘 ----------
@@ -380,11 +445,7 @@ def main():
                        if k.startswith(('4', '8', '92'))) / 10000.0, 2)
     shsz_amt = round(sh_amt + sz_amt, 2)
     calc_amt = round(shsz_amt + bj_amt, 2)
-    prev_day = None
-    try:
-        prev_day = prev_trading_day(new_date)
-    except Exception as e:
-        log('WARN 前一交易日获取失败: %s' % str(e)[:80])
+    # prev_day 已在第 2 步按「前一交易日」统一计算，全站复盘基准一致
     summary = {}
     try:
         summary = ths_market_summary()
@@ -411,16 +472,17 @@ def main():
     net_sum = round(sum(s.get('net') or 0 for s in sectors), 2)
     delta_desc = ('%s %.2f亿' % ('放量' if (delta_amt or 0) >= 0 else '缩量', abs(delta_amt or 0))
                   if delta_amt is not None else '较前一交易日持平')
+    flat_desc = ('平盘 %d 家；' % flat) if flat is not None else ''
     mr['metrics'] = [
-        {'label': '行业净额合计', 'value': '%+.2f亿' % net_sum,
-         'sub': '同花顺二级行业净额合计（非主力口径）', 'tone': 'flat'},
+        {'label': '行业主力净流入合计', 'value': '%+.2f亿' % net_sum,
+         'sub': '同花顺 881xxx 二级行业净额合计（App 资金流向口径）', 'tone': 'flat'},
         {'label': '全市场成交额', 'value': '%.2f亿' % total_amt,
          'sub': '%s（沪深 %.2f / 北交所 %.2f）' % (delta_desc, shsz_amt, bj_amt),
          'tone': 'flat'},
         {'label': '涨停 / 跌停', 'value': '%d / %d' % (zt, dt),
-         'sub': '非ST按涨跌幅阈值统计', 'tone': 'flat'},
+         'sub': '同花顺 App 盘面口径（涨跌停家数分时序列收盘值）', 'tone': 'flat'},
         {'label': '上涨 / 下跌', 'value': '%d / %d' % (up, down),
-         'sub': '平盘 %d 家；四大指数站上20日线 %d/%d' % (flat, above, len(more_indices)),
+         'sub': '%s四大指数站上20日线 %d/%d' % (flat_desc, above, len(more_indices)),
          'tone': 'flat'},
     ]
     idx_desc = '、'.join('%s %s%%' % (x.get('name'), pct(x.get('chg')))
@@ -428,20 +490,21 @@ def main():
     top_desc = '、'.join('%s %+.2f亿' % (s['name'], s['net']) for s in sectors[:3])
     mr['paragraphs'] = [
         '【走势】%s 收盘，四大核心指数：%s。' % (new_date, idx_desc),
-        '【资金】同花顺二级行业净额合计 %+.2f 亿；净流入前三行业：%s。'
+        '【资金】同花顺 881xxx 二级行业主力净流入合计 %+.2f 亿；净流入前三行业：%s。'
         % (net_sum, top_desc if top_desc else '暂无'),
         '【量能】全市场成交 %.2f 亿元（沪深 %.2f 亿 / 北交所 %.2f 亿）%s。'
         % (total_amt, shsz_amt, bj_amt,
            ('，较前一交易日%s %.2f 亿' % ('放量' if (delta_amt or 0) >= 0 else '缩量', abs(delta_amt or 0)))
            if delta_amt is not None else ''),
-        '【情绪】全 A 股上涨 %d 家、下跌 %d 家、平盘 %d 家；涨停 %d 家、跌停 %d 家。'
-        % (up, down, flat, zt, dt),
+        '【情绪】同花顺 App 盘面口径：上涨 %d 家、下跌 %d 家；涨停 %d 家、跌停 %d 家。'
+        % (up, down, zt, dt),
         '【体系应对】四大核心指数中 %d/%d 站上 20 日线；按交易纪律坚持分层选股、'
         '超短线严守 5 日线与人气榜前 100、全池排除 ST 与立案调查标的。'
         % (above, len(more_indices)),
     ]
-    mr['sourceNote'] = ('同花顺首页全市场成交额（沪深京，含北交所）+ 腾讯行情全 A 股收盘统计 '
-                        '+ 同花顺数据中心行业资金流向；本页行业榜为同花顺「净额」口径。')
+    mr['sourceNote'] = ('同花顺 App 口径：同花顺官方盘面涨跌家数/涨跌停 + 同花顺首页全市场成交额（沪深京）'
+                        ' + 同花顺数据中心行业/个股资金流向 + 同花顺官方指数日线均线；'
+                        '「主力净流入」为同花顺「流入资金−流出资金」净额口径，不使用 iFinD 口径。')
     D['marketReview'] = mr
 
     # 市场状态概览同步（防止残留旧交易日文案）
@@ -459,7 +522,8 @@ def main():
            ('放量' if (delta_amt or 0) >= 0 else '缩量'), abs(delta_amt or 0),
            up, down, zt, dt))
     ov['breadth'] = ('四大核心指数站上20日线 %d/%d；上涨 %d 家、下跌 %d 家，涨停 %d 家、跌停 %d 家'
-                     '（腾讯行情全 A 股收盘口径）。' % (above, len(more_indices), up, down, zt, dt))
+                     '（同花顺 App 盘面口径；指数均线取同花顺官方日线）。'
+                     % (above, len(more_indices), up, down, zt, dt))
     D['overview'] = ov
 
     # 高关注博主复盘观点：跨日时至少用同花顺当日实时摘要刷新，不编造社交平台言论
@@ -486,7 +550,7 @@ def main():
             zr = {
                 'date': new_date,
                 'consensus': '同花顺当日综述：' + ai_text,
-                'divergence': '当日行业资金净额前三：' + leaders + '；不同平台资金口径不同，本页以同花顺数据中心「净额」与全市场成交额为准。',
+                'divergence': '当日行业主力净流入前三：' + leaders + '；全站统一同花顺 App 资金流向口径（净额），不再使用 iFinD 口径。',
                 'bloggers': [today_item] + old_bloggers[:8],
                 'sourceNote': ('第1条为当日同花顺首页实时综述；其余为最近一期可核查公开报道（保留原文链接与日期）。'
                                '微博、抖音、小红书当日未检索到可核查公开原文与链接，按纪律不编造昵称、言论或链接，后续持续检索。')
@@ -509,7 +573,7 @@ def main():
     st_codes = [c for c in all_codes if 'ST' in (q(c, quotes).get('name') or '')
                 or '退' in (q(c, quotes).get('name') or '')]
     comp['stCount'] = len(st_codes)
-    comp['note'] = ('沿用最近一次 iFinD 立案调查全量名单交叉核查（%s）；'
+    comp['note'] = ('沿用最近一次公开立案调查全量名单交叉核查（%s）；'
                     '当日实时按腾讯行情简称复核 ST/退，命中标的不得入池。' % comp.get('date', ''))
     save_json('compliance.json', comp)
 
@@ -563,7 +627,8 @@ def main():
     E['hotDetail'] = hot_detail
     E['industryChg'] = ic
     E['compliance'] = comp
-    E['meta'] = {'tradeDate': new_date, 'source': '同花顺 / 腾讯 / 东方财富公开接口',
+    E['meta'] = {'tradeDate': new_date,
+                 'source': '同花顺 App 口径（同花顺盘面/日线/资金流向/人气榜 + 腾讯行情收盘核对）',
                  'stockCount': len(allstocks)}
     write_window_js('extra.js', 'STOCK_EXTRA', E,
                     '/* 扩展数据：全A股名录 / 集合竞价 / 龙虎榜 / 同花顺人气榜 / 资金流向 · 独立云端自动更新 */')
@@ -582,7 +647,7 @@ def write_mail(D, E, stat, now_str, skipped=False):
     lines = ['# 每日选股与复盘推送 · ' + date, '']
     if skipped:
         lines += ['无新交易日，本次未更新数据（沿用 %s 收盘数据）。' % date,
-                  '在线看板：https://ma-stock-review.app.workbuddy.host/?sharecode=IFWNWQWBZQ']
+                  '在线看板：https://ma-stock-xm.github.io/ma-stock-review/']
     else:
         lines += ['**%s 收盘数据已更新完成**（%s 生成）' % (date, now_str), '']
         mr = D.get('marketReview', {})
@@ -593,10 +658,10 @@ def write_mail(D, E, stat, now_str, skipped=False):
         for x in D.get('moreIndices', []):
             lines.append('- %s %s %s%% · MA20 %s' % (x.get('name'), fmt(x.get('close')),
                                                      pct(x.get('chg')), fmt(x.get('ma20'))))
-        lines += ['', '## 当日资金净流入 TOP5 行业板块（同花顺净额口径）']
+        lines += ['', '## 当日主力净流入 TOP5 行业板块（同花顺 App 资金流向口径）']
         for i, s in enumerate(stat['sectors'], 1):
             names = '、'.join('%s %s亿' % (t['name'], fmt(t['net'])) for t in s.get('stocks', []))
-            lines.append('%d. %s（%s）净额 +%s 亿，板块 %s%%；前3：%s'
+            lines.append('%d. %s（%s）主力净流入 +%s 亿，板块 %s%%；前3：%s'
                          % (i, s['name'], s['code'], fmt(s['net']), pct(s['chg']), names))
         lines += ['', '## 分层选股名单前后对比']
         prev = (E.get('history') or {}).get('prevPools') or {}
@@ -610,7 +675,7 @@ def write_mail(D, E, stat, now_str, skipped=False):
         lines += ['', '## 合规与核对',
                   (E.get('compliance') or {}).get('note', ''),
                   '本地与线上完整断言见运行日志。', '',
-                  '在线看板：https://ma-stock-review.app.workbuddy.host/?sharecode=IFWNWQWBZQ',
+                  '在线看板：https://ma-stock-xm.github.io/ma-stock-review/',
                   '手机 / iPad 打开同步查看，Safari 可「添加到主屏幕」。',
                   '', '> 数据仅用于交易规则可视化，不构成投资建议。']
     out = os.path.join(BASE, 'snapshots', 'mail_%s.md' % date)

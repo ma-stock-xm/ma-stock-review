@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1f2d3d">
-<meta name="description" content="5日线/20日线核心体系 · 每日选股与收盘复盘 · 同花顺 iFinD 数据">
+<meta name="description" content="5日线/20日线核心体系 · 每日选股与收盘复盘 · 同花顺 App 口径">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="均线择时">
@@ -12,9 +12,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<title>均线择时 · 每日选股与复盘系统 | 同花顺 iFinD 数据</title>
+<title>均线择时 · 每日选股与复盘系统 | 同花顺 App 口径</title>
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
 
@@ -28,7 +28,8 @@
       </div>
     </div>
     <div class="topbar-meta">
-      <div class="source-badge"><span class="dot"></span>同花顺 iFinD</div>
+      <div class="source-badge"><span class="dot"></span>同花顺 App 口径</div>
+      <div class="date-badge" title="手机 / iPad 点击个股名称或「同花顺↗」会直接唤起同花顺 App 分时走势图；未安装或唤起失败时自动打开同花顺网页版">手机点名称 → 同花顺 App ↗</div>
       <div class="date-badge">交易日 <strong id="tradeDate">--</strong></div>
     </div>
   </div>
@@ -63,8 +64,8 @@
   <section class="section sector-flow" id="sectorFlowSection">
     <div class="section-head">
       <div>
-        <h2 class="section-title">当日资金净流入 TOP5 板块</h2>
-        <p class="section-sub">同花顺二级行业板块按「净额」降序 TOP5（仅行业板块，不含概念板块）· 每板块净额前3个股 · 同花顺数据中心 + iFinD 收盘核对</p>
+        <h2 class="section-title">当日主力净流入 TOP5 板块</h2>
+        <p class="section-sub">同花顺 App 资金流向口径 · 同花顺 881xxx 二级行业按主力净流入降序 TOP5（不含概念板块）· 每板块前3个股 · 同花顺数据中心 + 同花顺官方个股资金流核对</p>
       </div>
       <span class="rc-auto" id="sectorFlowDate">--</span>
     </div>
@@ -92,12 +93,12 @@
             <th data-key="signalMa5">5日线信号</th>
             <th data-key="gap" class="num">距MA20</th>
             <th data-key="signal">20日线信号</th>
-            <th data-key="flow" class="num">净流入资金(亿)</th>
+            <th data-key="flow" class="num">主力净流入(亿)</th>
           </tr></thead>
           <tbody id="etfBody"></tbody>
         </table>
       </div>
-      <div class="etf-note">ETF 信号按其跟踪指数判定：指数收盘价站上 MA5 / MA20 视为多头，跌破则规避；距MA5/距MA20 为指数收盘价相对均线的偏离。净流入资金按对应指数主力净流入代理（亿元），仅供复盘参考。</div>
+      <div class="etf-note">ETF 信号按其跟踪指数判定：指数收盘价站上 MA5 / MA20 视为多头，跌破则规避；距MA5/距MA20 为指数收盘价相对均线的偏离，均线取同花顺官方指数日线。同花顺 App 口径不提供指数级主力净流入，该列暂不展示（已移除原 iFinD 代理值），仅供复盘参考。</div>
     </div>
   </section>
 
@@ -106,7 +107,7 @@
     <div class="section-head">
       <div>
         <h2 class="section-title">分层选股 · 从稳健到激进</h2>
-        <p class="section-sub">按周期定制复盘列 · 搜索框可查全A股5000+只 · 现价/涨跌幅/均线均由 iFinD 收盘数据核对；表内「资金流入」为 iFinD 主力净流入，与行业榜「净额」口径不同</p>
+        <p class="section-sub">按周期定制复盘列 · 搜索框可查全A股5000+只 · 现价/涨跌幅/均线均由同花顺官方日线与收盘行情核对；表内「资金流入」为同花顺官方个股资金流净额，与 TOP5 板块榜同为「同花顺 App 主力净流入」口径，每日同步更新</p>
       </div>
       <div class="picker-tools">
         <label class="toggle-filter"><input type="checkbox" id="onlyAbove"><span>只看多头（站上20日线）</span></label>
@@ -235,7 +236,7 @@
 
 <footer class="footer">
   <div class="wrap">
-    <p class="disclaimer">风险提示：本网站数据来自同花顺 iFinD 查询结果，仅为交易规则的可视化呈现与复盘辅助，不构成任何投资建议。均线交易体系不保证盈利，股市有风险，入市需谨慎。</p>
+    <p class="disclaimer">风险提示：本网站数据统一为同花顺 App 口径（同花顺盘面 / 官方日线 / 资金流向 / 人气榜 + 收盘行情核对），仅为交易规则的可视化呈现与复盘辅助，不构成任何投资建议。均线交易体系不保证盈利，股市有风险，入市需谨慎。</p>
     <p class="foot-meta">数据交易日：<span id="footDate">--</span> · 更新时间：<span id="footTime">--</span> · <span id="footRankNote"></span></p>
   </div>
 </footer>
@@ -247,9 +248,9 @@
   <button class="a2hs-close" id="a2hsClose" aria-label="关闭">×</button>
 </div>
 
-<script src="data/data.js?v=8"></script>
-<script src="data/extra.js?v=8"></script>
-<script src="js/app.js?v=8"></script>
+<script src="data/data.js?v=9"></script>
+<script src="data/extra.js?v=9"></script>
+<script src="js/app.js?v=9"></script>
 <script>
 /* PWA：注册 Service Worker（离线可用 + 数据网络优先），仅在 http(s) 下生效 */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

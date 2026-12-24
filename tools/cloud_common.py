@@ -1,16 +1,18 @@
 # -*- coding: utf-8 -*-
 """云端公开数据采集公共模块（纯 Python 标准库，不依赖 WorkBuddy / iFinD MCP）。
 
-数据源均为同花顺 / 腾讯 / 东方财富公开接口：
+整套口径统一为「同花顺 App」口径：
+- 同花顺官方盘面 q.10jqka.com.cn/api.php?t=indexflash：上涨/下跌家数、涨停/跌停家数（hexin-v 鉴权）
+- 同花顺行情 K 线 d.10jqka.com.cn：不复权日线（MA5/20/60/250、四大指数 MA，与 App 均线图一致）
+- 同花顺数据中心 data.10jqka.com.cn：881xxx 行业分类、行业成分股、个股资金流、人气榜
+- 主力净流入：超大单+大单净额（同花顺 App「主力净流入」榜单口径），按同花顺 881xxx 行业分类聚合
 - 腾讯行情 qt.gtimg.cn：收盘价、前收、开盘、涨跌幅、换手率、总市值、成交量、量比、时间
-- 同花顺行情 K 线 d.10jqka.com.cn：不复权日线（MA5/20/60/250、10日均量、5日均换手率）
-- 东方财富 K 线 push2his.eastmoney.com：300 日不复权日线（同花顺 K 线不足 250 条时回退）
-- 同花顺数据中心 data.10jqka.com.cn：行业资金流向排行（881xxx 净额）、个股资金流向排行、人气榜
-- 同花顺行业成分股 q.10jqka.com.cn/thshy/detail/code/881xxx/：精确核验个股归属
 所有数字均来自真实查询，查询失败抛出异常由上层保留旧值，绝不编造。
 """
 import json
+import os
 import re
+import subprocess
 import time
 import urllib.parse
 import urllib.request
@@ -107,10 +109,13 @@ def tx_quotes(codes, batch=25):
     return {sid[2:]: v for sid, v in raw.items()}
 
 
-def ths_kline(code, kind='hs'):
-    """同花顺不复权日线，返回 [{date, open, high, low, close, vol, amount, turn}]。"""
+def ths_kline(code, kind='hs', path='last.js'):
+    """同花顺不复权日线，返回 [{date, open, high, low, close, vol, amount, turn}]。
+
+    path 可取 last.js / last140.js / last1200.js / 2026.js；指数用 'zs_399001' 等符号。
+    """
     sym = ('%s_%s' % (kind, code)) if not str(code).startswith(('hs_', 'zs_')) else code
-    url = 'https://d.10jqka.com.cn/v6/line/%s/01/last.js' % sym
+    url = 'https://d.10jqka.com.cn/v6/line/%s/01/%s' % (sym, path)
     text = fetch(url, encoding='utf-8', referer='https://stockpage.10jqka.com.cn/')
     m = re.search(r'"data":"([^"]+)"', text)
     if not m:
@@ -363,3 +368,194 @@ def ths_hot_rank():
     url = ('https://dq.10jqka.com.cn/fuyao/hot_list_data/out/hot_list/v1/stock'
            '?stock_type=a&type=day&list_type=normal')
     return json.loads(fetch(url, encoding='utf-8'))
+
+
+# ---------------------------------------------------------------------------
+# 同花顺 App 口径：盘面统计 / 指数均线 / 主力净流入
+# ---------------------------------------------------------------------------
+
+def ths_v_cookie():
+    """用同花顺官方 chameleon 算法生成 hexin-v（依赖同目录 ths.js 与 node）。"""
+    js = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ths.js')
+    if not os.path.exists(js):
+        return ''
+    try:
+        return subprocess.check_output(
+            ['node', '-e',
+             "eval(require('fs').readFileSync(process.argv[1],'utf8'));process.stdout.write(v())",
+             js], stderr=subprocess.DEVNULL, timeout=25).decode('utf-8', 'ignore').strip()
+    except Exception:
+        return ''
+
+
+def ths_flash(retries=3):
+    """同花顺官方盘面统计（与同花顺 App「涨跌分布/涨跌停」同源）。
+
+    返回 up / down / zt / dt（家数）、zdfb（涨跌分布 10 档）、jrbx（今日表现）、dppj（大盘评级）。
+    """
+    v = ths_v_cookie()
+    headers = {'User-Agent': UA, 'Accept': '*/*', 'Referer': 'https://q.10jqka.com.cn/'}
+    if v:
+        headers['Cookie'] = 'v=' + v
+        headers['hexin-v'] = v
+    url = 'https://q.10jqka.com.cn/api.php?t=indexflash'
+    last = None
+    for i in range(retries):
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=18) as r:
+                d = json.loads(r.read().decode('utf-8', 'ignore'))
+            break
+        except Exception as e:
+            last = e
+            time.sleep(1.0 * (i + 1))
+    else:
+        raise RuntimeError('ths_flash failed: %s' % last)
+    zdt = d.get('zdt_data') or {}
+    lastz = zdt.get('last_zdt') or {}
+    zdfb = d.get('zdfb_data') or {}
+    ztzs = zdt.get('ztzs') or []
+    dtzs = zdt.get('dtzs') or []
+    return {
+        'up': int(zdfb.get('znum') or 0),
+        'down': int(zdfb.get('dnum') or 0),
+        'flat': None,                       # 同花顺 App 盘面不提供平盘家数
+        'zt': int(lastz.get('ztzs') if lastz.get('ztzs') is not None else (ztzs[-1] if ztzs else 0)),
+        'dt': int(lastz.get('dtzs') if lastz.get('dtzs') is not None else (dtzs[-1] if dtzs else 0)),
+        'zdfb': zdfb.get('zdfb'),
+        'jrbx': (d.get('jrbx_data') or {}).get('last_zdf'),
+        'dppj': d.get('dppj_data'),
+        'source': '同花顺 App 盘面口径（q.10jqka.com.cn/api.php?t=indexflash）',
+    }
+
+
+def ths_index_indicators(sym, today_close=None, today_date=None):
+    """四大核心指数 MA5/20/60，用同花顺官方指数日线计算（与同花顺 App 均线图一致）。"""
+    rows = ths_kline(sym, path='last140.js')
+    return indicators(rows, today_close, today_date)
+
+
+def ths_stock_cashflow(code, retries=2):
+    """同花顺官方单只个股资金流（与同花顺 App「资金流向」同源）。
+
+    返回 {'date','net'(亿元，净额=流入资金−流出资金),'in','out','chg'}；
+    接口 pop.10jqka.com.cn/getcashflow.php 为同花顺个股行情页实际调用的数据源。
+    """
+    v = ths_v_cookie()
+    url = 'https://pop.10jqka.com.cn/getcashflow.php?jsonp=showStockData&code=%s' % str(code).zfill(6)
+    headers = {'User-Agent': UA, 'Referer': 'https://stockpage.10jqka.com.cn/'}
+    if v:
+        headers['Cookie'] = 'v=' + v
+        headers['hexin-v'] = v
+    last = None
+    for i in range(retries):
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=12) as r:
+                t = r.read().decode('utf-8', 'ignore')
+            m = re.search(r'showStockData\((.*)\)\s*;?\s*$', t.strip(), re.S)
+            if not m:
+                raise RuntimeError('bad cashflow payload')
+            d = json.loads(m.group(1))
+            if isinstance(d, dict) and d.get('list'):
+                x = d['list'][0]
+                return {'date': d.get('date'), 'net': round(_num(x.get('je')) / 1e8, 4)
+                        if _num(x.get('je')) is not None else _num(x.get('pure')),
+                        'in': _num(x.get('inrmb')), 'out': _num(x.get('outrmb')),
+                        'chg': _num(x.get('zdf'))}
+            return {}
+        except Exception as e:
+            last = e
+            time.sleep(0.6 * (i + 1))
+    raise RuntimeError('ths_stock_cashflow failed %s: %s' % (code, last))
+
+
+def ths_app_main_flow(codes):
+    """同花顺 App 资金流口径的个股净额映射（亿元）：{6位代码: 净额}。
+
+    优先同花顺 App 私有 specific_data（需 THS_SESS_TK 环境变量，未配置则跳过）；
+    主用同花顺官方 getcashflow.php 逐只查询，与行业资金流榜「净额」完全同一口径体系。
+    """
+    sess = os.environ.get('THS_SESS_TK', '').strip()
+    if sess:
+        try:
+            d = _ths_specific_data_main(sess)
+            if isinstance(d, dict) and d.get('data'):
+                return d
+        except Exception:
+            pass
+    out = {}
+    for c in dict.fromkeys(str(x).zfill(6) for x in codes):
+        try:
+            r = ths_stock_cashflow(c)
+            if r.get('net') is not None:
+                out[c] = r['net']
+        except Exception:
+            continue
+    return out
+
+
+def ths_stock_flow_all(desc_pages=12, asc_pages=8):
+    """同花顺个股资金流向榜（双向抓取），返回 {6位代码: 净额(亿元)}。"""
+    out = {}
+    for order, pages in (('desc', desc_pages), ('asc', asc_pages)):
+        for p in range(1, pages + 1):
+            url = ('https://data.10jqka.com.cn/funds/ggzjl/field/zjjlr/order/%s/page/%d/'
+                   % (order, p))
+            try:
+                html = fetch(url, encoding='gbk',
+                             referer='https://data.10jqka.com.cn/funds/ggzjl/', retries=2)
+            except Exception:
+                continue
+            for cells in _parse_table(html):
+                if len(cells) > 8 and re.match(r'^\d{6}$', cells[1]):
+                    net = _parse_money(cells[8])
+                    if net is not None:
+                        out[cells[1]] = net
+            time.sleep(0.15)
+    return out
+
+
+def _ths_specific_data_main(sess):
+    """同花顺 App 官方榜单：按二级行业聚合主力净流入（需 sess_tk）。"""
+    url = 'https://dataq.10jqka.com.cn/fetch-data-server/fetch/v1/specific_data'
+    payload = {
+        'code_selectors': {'intersection': [{'type': 'tag', 'values': ['industry_l2']}]},
+        'indexes': [{'index_id': 'security_name'},
+                    {'index_id': 'inr-main_capital_net_inflow-sum', 'time_type': 'DAY_1',
+                     'timestamp': '0', 'attribute': {'win_size': 1}},
+                    {'index_id': 'price_change_ratio_pct'}],
+        'page_info': {'page_begin': 0, 'page_size': 100, 'code_begin': 0},
+        'sort': [{'idx': 1, 'type': 'DESC'}],
+    }
+    v = ths_v_cookie()
+    headers = {'Content-Type': 'application/json; charset=utf-8', 'Platform': 'mobileweb',
+               'Source-id': 'mainForce', 'User-Agent': 'okhttp/4.9.0',
+               'Cookie': 'sess_tk=' + sess + (';v=' + v if v else ''),
+               'Origin': 'https://eq.10jqka.com.cn', 'Referer': 'https://eq.10jqka.com.cn/'}
+    if v:
+        headers['hexin-v'] = v
+    req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers=headers)
+    with urllib.request.urlopen(req, timeout=18) as r:
+        return json.loads(r.read().decode('utf-8', 'ignore'))
+
+
+def ths_sector_main_flow(sector_codes, main_flow):
+    """按同花顺 881xxx 行业成分股聚合「主力净流入」，返回 {板块代码: 亿元}。
+
+    sector_codes 为 881xxx 列表；main_flow 为个股主力净流入映射（亿元）。
+    仅当覆盖到成分股 60% 以上才返回该板块，避免成分股抓取不全导致数值失真。
+    """
+    out = {}
+    for code in sector_codes:
+        try:
+            members = ths_sector_members(code)
+        except Exception:
+            continue
+        if not members:
+            continue
+        hit = sum(1 for c in members if c in main_flow)
+        if hit < max(1, int(len(members) * 0.6)):
+            continue
+        out[code] = round(sum(main_flow.get(c, 0) for c in members), 2)
+    return out

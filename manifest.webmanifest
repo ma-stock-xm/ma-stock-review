@@ -1,7 +1,7 @@
 {
   "name": "均线择时 · 每日选股与复盘",
   "short_name": "均线择时",
-  "description": "5日线/20日线核心体系 · 每日选股与收盘复盘 · 同花顺 iFinD 数据",
+  "description": "5日线/20日线核心体系 · 每日选股与收盘复盘 · 同花顺 App 口径",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

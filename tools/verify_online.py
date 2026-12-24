@@ -27,7 +27,7 @@ with sync_playwright() as p:
     check("操作速览已删", page.locator('#actionBrief').count() == 0)
 
     etf_head = " | ".join(page.locator('#etfSection .idx-table th').all_inner_texts())
-    check("ETF新列", all(x in etf_head for x in ['距MA5','5日线信号','净流入资金']), etf_head)
+    check("ETF新列", all(x in etf_head for x in ['距MA5','5日线信号','主力净流入']), etf_head)
 
     tabs = page.locator('#tabs .tab').all_inner_texts()
     check("删除宽基指数ETF看板", all('宽基指数ETF' not in t for t in tabs), str(tabs))
@@ -48,10 +48,24 @@ with sync_playwright() as p:
     secs = page.evaluate("() => window.STOCK_EXTRA.flow.sectors")
     flow_txt = page.locator('#sectorFlowGrid').inner_text()
     check("线上TOP5均为同花顺881xxx行业", len(secs) == 5 and all(re.match(r'^881\d{3}$', str(s['code'])) for s in secs), str([s['code'] for s in secs]))
-    check("线上TOP5按净额降序且与页面一致", all(secs[i]['net'] >= secs[i+1]['net'] for i in range(4)) and all(('%.2f' % s['net']) in flow_txt for s in secs))
+    check("线上TOP5按主力净流入降序且与页面一致", all(secs[i]['net'] >= secs[i+1]['net'] for i in range(4)) and all(('%.2f' % s['net']) in flow_txt for s in secs))
     check("线上TOP5板块与个股均一致", all(s['name'] in flow_txt and all(t['name'] in flow_txt for t in s['stocks']) for s in secs))
     check("线上已剔除旧申万口径", 'IT服务Ⅱ' not in flow_txt and '52.22' not in flow_txt and '65.93' not in flow_txt)
-    check("线上资源版本已升级", page.evaluate("() => !!document.querySelector('script[src*=\"app.js?v=8\"]')"))
+    check("线上资源版本已升级", page.evaluate("() => !!document.querySelector('script[src*=\"app.js?v=9\"]')"))
+    # 同花顺 App 口径与 App 唤起落地
+    check("线上数据源标识为同花顺 App 口径", '同花顺 App 口径' in page.locator('.source-badge').inner_text())
+    check("线上顶部有同花顺 App 跳转提示", any('同花顺 App' in t for t in page.locator('.topbar-meta .date-badge').all_inner_texts()))
+    ov_breadth = page.evaluate("() => window.STOCK_DATA.overview.breadth")
+    check("线上大盘概览为同花顺 App 盘面口径", '同花顺 App 盘面口径' in ov_breadth, ov_breadth)
+    fl = page.evaluate("() => window.STOCK_EXTRA.flow")
+    trade_date = page.evaluate("() => window.STOCK_DATA.meta.tradeDate")
+    check("线上资金流每日更新且为主力净流入口径",
+          fl.get('metric') == '主力净流入' and fl.get('stockFlowDate') == trade_date,
+          str([fl.get('metric'), fl.get('stockFlowDate'), trade_date]))
+    check("线上对比基准为前一交易日",
+          page.evaluate("() => window.STOCK_EXTRA.history.prevDate") < trade_date
+          and '前一交易日' in page.locator('#diffBar').inner_text())
+    check("线上页面无 iFinD 口径标识", 'iFinD' not in page.locator('.disclaimer').inner_text())
 
     mr = page.evaluate("() => window.STOCK_DATA.marketReview")
     check("线上大盘复盘当日对比前一交易日", mr['date'] == page.evaluate("() => window.STOCK_DATA.meta.tradeDate") and mr['prevDate'] != mr['date'], str([mr['date'], mr['prevDate']]))
@@ -91,7 +105,7 @@ with sync_playwright() as p:
         return prev.filter(c=>!now.includes(c)).length;
     }""")
     check("线上对比条含新纳入/剔除/留存", all(x in diff for x in ['新纳入','剔除','留存']), diff[:120])
-    check("线上对比条标注上一复盘日", page.evaluate("() => window.STOCK_EXTRA.history.prevDate") in diff)
+    check("线上对比条标注前一交易日", page.evaluate("() => window.STOCK_EXTRA.history.prevDate") in diff)
     check("线上超短剔除数与名单一致", ('剔除 %d' % del_cnt) in diff and page.locator('#diffBar .db-chip.del').count() == del_cnt, str(del_cnt))
 
     # 手机端

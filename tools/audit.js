@@ -26,7 +26,7 @@ const pool = {}; let stockCnt = 0;
 D.screens.forEach(s => s.stocks.forEach(x => { pool[x.code] = x.name; stockCnt++; }));
 const codes = Object.keys(pool);
 
-// 2. 分层选股：收盘价必须与 iFinD 权威 fundamentals 一致
+// 2. 分层选股：收盘价必须与同花顺口径 fundamentals 一致
 let pxBad = [], fldBad = [], chgBad = [], ma5Bad = [];
 codes.forEach(c => {
   const st = D.screens.reduce((a, s) => a || s.stocks.filter(x => x.code === c)[0], null);
@@ -39,7 +39,7 @@ codes.forEach(c => {
   if (!near(f.close, f.prevClose * (1 + f.chg / 100), 0.02)) chgBad.push(c + ':' + f.close + '/' + f.prevClose + '/' + f.chg);
   if (MD[c] && !near(MD[c].ma5, f.ma5, 0.005)) ma5Bad.push(c + ':' + MD[c].ma5 + '≠' + f.ma5);
 });
-ck('选股池现价=iFinD收盘价', pxBad.length === 0, pxBad.slice(0, 6).join(' '));
+ck('选股池现价=同花顺口径收盘价', pxBad.length === 0, pxBad.slice(0, 6).join(' '));
 ck('fundamentals 字段齐全', fldBad.length === 0, fldBad.slice(0, 8).join(' '));
 ck('涨跌幅=(收盘-前收)/前收', chgBad.length === 0, chgBad.slice(0, 6).join(' '));
 ck('MA5 与 maData 一致', ma5Bad.length === 0, ma5Bad.slice(0, 6).join(' '));
@@ -85,7 +85,18 @@ ck('超短板块无跌破5日线/人气榜外', D.screens[0].stocks.every(x => {
 ck('全池无ST/退', codes.every(c => !/ST|退|\*/i.test(pool[c])));
 const hist = E.history || {}, pp = hist.prevPools || {};
 ck('名单快照恰4个板块且无已删除ETF板块', ['ultra','short','mid','long'].every(k => Array.isArray(pp[k])) && Object.keys(pp).length === 4 && !pp.etfBroad && !pp.etfIndustry, Object.keys(pp).join(','));
-ck('名单快照为上一复盘日', hist.prevDate != null && hist.prevDate <= D.meta.tradeDate, String(hist.prevDate));
+ck('对比基准为前一交易日', hist.prevDate != null && hist.prevDate < D.meta.tradeDate
+  && hist.prevDate === D.marketReview.prevDate, String(hist.prevDate));
+
+// 6b. 同花顺 App 口径落地核对
+ck('主数据源标注为同花顺 App 口径', /同花顺 App 口径/.test(D.meta.source || ''), D.meta.source);
+ck('资金榜指标为主力净流入', F.metric === '主力净流入', String(F.metric));
+ck('资金流说明无 iFinD 残留', !/iFinD/.test(F.note || '') && !/iFinD/.test(F.source || ''), (F.note || '').slice(0, 80));
+ck('分层选股资金流入每日更新', F.stockFlowDate === D.meta.tradeDate && Object.keys(F.stockFlow || {}).length > 20,
+  String(F.stockFlowDate) + '/' + Object.keys(F.stockFlow || {}).length);
+ck('大盘概览为同花顺 App 盘面口径', /同花顺 App 盘面口径/.test((D.overview || {}).breadth || ''), (D.overview || {}).breadth);
+ck('大盘复盘注明同花顺 App 口径', /同花顺 App 口径/.test((D.marketReview || {}).sourceNote || ''), (D.marketReview || {}).sourceNote);
+ck('ETF 已移除 iFinD 代理值', Object.keys(F.etfFlow || {}).length === 0);
 
 // 7. 复盘内容完整性
 ck('大盘复盘 metrics4/paragraphs5', (D.marketReview.metrics || []).length === 4 && (D.marketReview.paragraphs || []).length === 5);

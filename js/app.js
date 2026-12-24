@@ -6,16 +6,48 @@
 
   var E = window.STOCK_EXTRA || { allStocks: [], auction: {}, lhb: {}, hotRank: {}, hotDetail: {}, flow: {} };
   var F = E.flow || {};
-  var FU = (E.fundamentals || {}).stocks || {};   // iFinD 收盘核对后的基本面/量能/均线权威数据
+  var FU = (E.fundamentals || {}).stocks || {};   // 同花顺口径核对后的基本面/量能/均线权威数据
   var IC = E.industryChg || {};                    // 申万一级行业当日涨跌幅 + 大盘基准
-  var HIST = E.history || {};                      // 上一复盘日名单（用于新纳入/剔除对比）
+  var HIST = E.history || {};                      // 前一交易日名单（用于新纳入/剔除对比）
   var fu = function (code) { return FU[code] || null; };
 
   var $ = function (id) { return document.getElementById(id); };
   var fmt = function (n, d) { return n == null ? '—' : Number(n).toFixed(d == null ? 2 : d); };
   var pct = function (n) { return (n == null ? '—' : (n >= 0 ? '+' : '') + fmt(n, 2) + '%'); };
   var cls = function (n) { return n == null ? 'flat' : (n >= 0 ? 'up' : 'down'); };
-  var thsq = function (code) { return 'https://stockpage.10jqka.com.cn/' + code + '/'; };
+  var thsq = function (code) {
+    return 'https://stockpage.10jqka.com.cn/' + String(code).replace(/\D/g, '').slice(-6) + '/';
+  };
+
+  // ---------- 同花顺 App 唤起：手机 / iPad 点击直达 App 分时走势图 ----------
+  // 同花顺官方跳转协议：webid 2205=分时页 / 2216=K线页，marketid 33=沪深A股。
+  // iOS 用官方 Universal Link（App 已安装则由 App 接管），Android 用 amihexin:// scheme。
+  var THS_MOBILE = /iPhone|iPad|iPod|Android|HarmonyOS/i.test(navigator.userAgent);
+  var THS_ULINK = 'https://backwash.10jqka.com.cn/universalLink/sjcg.html';
+  function thsAppUrl(code) {
+    var c = String(code).replace(/\D/g, '').slice(-6);
+    var query = 'webid=2205&stockcode=' + c + '&marketid=33';
+    return /iPhone|iPad|iPod/i.test(navigator.userAgent)
+      ? THS_ULINK + '?' + query : 'amihexin://' + query;
+  }
+  document.addEventListener('click', function (ev) {
+    if (!THS_MOBILE || ev.defaultPrevented || ev.metaKey || ev.ctrlKey) return;
+    var node = ev.target;
+    var a = node && node.closest ? node.closest('a[href*="stockpage.10jqka.com.cn"]') : null;
+    if (!a) return;
+    var m = (a.getAttribute('href') || '').match(/(\d{6})/);
+    if (!m) return;
+    ev.preventDefault();
+    var fallback = a.getAttribute('href');
+    var started = Date.now();
+    try { window.location.href = thsAppUrl(m[1]); } catch (err) { /* 忽略 */ }
+    // 未成功唤起（页面仍可见）时自动回退同花顺网页版走势图
+    setTimeout(function () {
+      if (!document.hidden && Date.now() - started < 4000) {
+        window.open(fallback, '_blank', 'noopener');
+      }
+    }, 1300);
+  }, true);
 
   // ---------- 顶部信息 ----------
   $('tradeDate').textContent = D.meta.tradeDate;
@@ -284,7 +316,7 @@
     lines.push('');
     lines.push('核心铁律：' + D.rules.core);
     lines.push('');
-    lines.push('（数据来源：同花顺 iFinD · 博主观点来自公开财经平台复盘 · 仅规则可视化，不构成投资建议）');
+    lines.push('（数据来源：同花顺 App 口径 · 博主观点来自公开财经平台复盘 · 仅规则可视化，不构成投资建议）');
     var text = lines.join('\n');
     var done = function () {
       var btn = $('copyReviewBtn');
@@ -403,8 +435,8 @@
       btn.className = 'tab' + (s.key === currentKey ? ' active' : '');
       btn.setAttribute('role', 'tab');
       var d = diffOf(s);
-      var marks = (d.added.length ? '<span class="tab-diff add" title="较上一复盘日新纳入 ' + d.added.length + ' 只">+' + d.added.length + '</span>' : '') +
-        (d.removed.length ? '<span class="tab-diff del" title="较上一复盘日剔除 ' + d.removed.length + ' 只">-' + d.removed.length + '</span>' : '');
+      var marks = (d.added.length ? '<span class="tab-diff add" title="较前一交易日新纳入 ' + d.added.length + ' 只">+' + d.added.length + '</span>' : '') +
+        (d.removed.length ? '<span class="tab-diff del" title="较前一交易日剔除 ' + d.removed.length + ' 只">-' + d.removed.length + '</span>' : '');
       btn.innerHTML =
         '<span class="tab-dot" style="background:' + s.color + '"></span>' +
         s.name + '<span class="tab-num">' + s.stocks.length + '</span>' +
@@ -423,7 +455,7 @@
     return D.screens.filter(function (s) { return s.key === currentKey; })[0];
   }
 
-  // 多头判定同样改用 iFinD 权威均线，避免 data.js 里的旧均线造成误判
+  // 多头判定同样改用 同花顺 权威均线，避免 data.js 里的旧均线造成误判
   function isAbove(stock, s) {
     var f = fu(stock.code);
     var line = s.key === 'ultra' ? 'ma5' : 'ma20';
@@ -486,12 +518,12 @@
     return '<span class="tag ' + m[0] + '">' + m[1] + '</span>';
   }
 
-  // 收盘价：优先 iFinD 查询的收盘价映射，回退到现价
+  // 收盘价：优先 同花顺 查询的收盘价映射，回退到现价
   function closeOf(st) {
     var c = (F.closePrice || {})[st.code];
     return c != null ? c : st.price;
   }
-  // 当日涨跌幅：优先 flow.json 的 chgPct（个股取集合竞价当日涨跌幅，ETF 为 iFinD 查询值）
+  // 当日涨跌幅：优先 flow.json 的 chgPct（个股取集合竞价当日涨跌幅，ETF 为 同花顺 查询值）
   function chgOf(st) {
     if (F.chgPct && F.chgPct[st.code] != null) return F.chgPct[st.code];
     return st.chg;
@@ -501,7 +533,7 @@
     if (s && s.key === 'etfBroad') return (F.etfFlow || {})[st.code];
     return (F.stockFlow || {})[st.code];
   }
-  // 均线形态：按各周期指定均线组，用 iFinD 权威 MA 与收盘价逐条比较
+  // 均线形态：按各周期指定均线组，用 同花顺 权威 MA 与收盘价逐条比较
   // 超短：5/20日线；短线：20/60日线；中线与长线：20/60/250日线
   function maLineSpec(s) {
     if (s.key === 'ultra') return [['ma5', '5日线', '5'], ['ma20', '20日线', '20']];
@@ -590,7 +622,7 @@
         '<a class="stock-link" href="' + thsq(stock.code) + '" target="_blank" rel="noopener" title="在同花顺查看">同花顺↗</a>';
     }
     if (col.key === 'name') {
-      var tag = isNewIn(stock.code, s) ? '<span class="diff-new" title="较上一复盘日新纳入">新</span>' : '';
+      var tag = isNewIn(stock.code, s) ? '<span class="diff-new" title="较前一交易日新纳入">新</span>' : '';
       return '<span class="' + col.cls + '">' + stock.name + '</span>' + tag;
     }
     if (col.key === 'cap') { var fc = fu(stock.code); return capCell(fc ? fc.cap : null); }
@@ -600,7 +632,7 @@
     }
     if (col.key === 'pledge') {
       var fp = fu(stock.code);
-      // iFinD 质押比例为空 = 无质押记录，按 0% 计（安全）
+      // 同花顺 质押比例为空 = 无质押记录，按 0% 计（安全）
       var pv = fp ? (fp.pledge == null ? 0 : fp.pledge) : null;
       return metricCell(pv, 50, '低于50% · 安全', '高于50% · 偏高', 'below');
     }
@@ -665,7 +697,7 @@
     return '<span class="num ' + color + '">' + txt + '</span>';
   }
 
-  // ---------- 前后对比：与上一复盘日名单对照 ----------
+  // ---------- 前后对比：与前一交易日名单对照 ----------
   var diffCache = {};
   function diffOf(s) {
     if (diffCache[s.key]) return diffCache[s.key];
@@ -700,16 +732,17 @@
     };
     var added = d.added.length ? d.added.map(function (c) { return chip(c, 'add'); }).join('') : '<span class="db-none">无</span>';
     var removed = d.removed.length ? d.removed.map(function (c) { return chip(c, 'del'); }).join('') : '<span class="db-none">无</span>';
-    var pdate = HIST.prevDate || '上一复盘日';
+    var pdate = HIST.prevDate || '前一交易日';
+    var poolDate = HIST.poolDate ? '（名单快照 ' + HIST.poolDate + ' 收盘归档）' : '';
     box.className = 'diff-bar';
     box.innerHTML =
-      '<div class="db-head"><span class="db-title">名单前后对比 · 较 ' + pdate + ' 复盘</span>' +
+      '<div class="db-head"><span class="db-title">名单前后对比 · 较 ' + pdate + ' 复盘（前一交易日）</span>' +
       '<span class="db-count"><b class="db-add">新纳入 ' + d.added.length + '</b>' +
       '<b class="db-del">剔除 ' + d.removed.length + '</b>' +
       '<b class="db-keep">留存 ' + (d.cur.length - d.added.length) + '</b></span></div>' +
       '<div class="db-row"><span class="db-label add">＋ 新纳入</span><span class="db-list">' + added + '</span></div>' +
       '<div class="db-row"><span class="db-label del">－ 已剔除</span><span class="db-list">' + removed + '</span></div>' +
-      '<div class="db-note">对比上一复盘日收盘名单：名称列带「新」徽标即本次新纳入；次日自动更新后会重新归档旧名单并刷新对比结果。</div>' +
+      '<div class="db-note">对比前一交易日（' + pdate + '）复盘' + poolDate + '：名称列带「新」徽标即本次新纳入；每日收盘更新后自动归档旧名单并刷新对比结果。</div>' +
       (E.compliance && E.compliance.note
         ? '<div class="db-compliance"><span class="dbc-tag">合规核查</span>' + E.compliance.note +
           '（已核对 ' + E.compliance.investigatedCount + ' 家立案调查/信披违规名单，剔除 ' +

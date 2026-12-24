@@ -46,7 +46,7 @@ extra = {
     'compliance': compliance,
     'meta': {
         'tradeDate': flow.get('date') or '2026-12-22',
-        'source': '同花顺 iFinD / 同花顺人气榜 / 行业指数单日表现报表',
+        'source': '同花顺 App 口径（同花顺盘面 / 官方日线 / 资金流向 / 人气榜 + 收盘行情核对）',
         'stockCount': len(allstocks),
     },
 }

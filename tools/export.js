@@ -115,7 +115,7 @@ function flowOf(st, s) {
   return (FLOW.stockFlow || {})[st.code];
 }
 function flowTxt(v) { return v == null ? '—' : ((v > 0 ? '+' : '') + Number(v).toFixed(2)); }
-// 均线形态：按周期指定均线组，用 iFinD 权威 MA 与收盘价逐条比较
+// 均线形态：按周期指定均线组，用同花顺口径权威 MA 与收盘价逐条比较
 function maShapeOf(st, s) {
   const f = fOf(st.code);
   const p = f && f.close != null ? f.close : ((FLOW.closePrice || {})[st.code] != null ? FLOW.closePrice[st.code] : st.price);
@@ -142,7 +142,7 @@ fs.copyFileSync(DATA_PATH, path.join(SNAP_DIR, bakName));
 const L = [];
 L.push('# 每日选股 · 复盘快照');
 L.push('');
-L.push('> **交易日**：' + date + '　|　**导出时间**：' + stamp + '　|　**数据源**：同花顺 iFinD');
+L.push('> **交易日**：' + date + '　|　**导出时间**：' + stamp + '　|　**数据源**：同花顺 App 口径');
 L.push('');
 L.push('> 本文件由本地脚本自动生成，为收盘数据的离线留存副本；与网站 `index.html` 同源。仅用于交易规则可视化与复盘，不构成投资建议。');
 L.push('');
@@ -205,16 +205,16 @@ L.push('');
 
 // 当日资金净流入 TOP5 板块
 if ((FLOW.sectors || []).length) {
-  L.push('## 三·附、当日资金净流入 TOP5 板块');
+  L.push('## 三·附、当日主力净流入 TOP5 板块');
   L.push('');
-  L.push('_' + (FLOW.date || date) + ' 收盘 · 同花顺二级行业板块(881xxx)按「净额(亿)」降序前五，不含概念板块；每板块列出净额前3个股_');
+  L.push('_' + (FLOW.date || date) + ' 收盘 · 同花顺二级行业板块(881xxx)按主力净流入(亿)降序前五，不含概念板块；每板块列出前3个股_');
   L.push('');
-  L.push('_来源：同花顺数据中心行业资金流向排行 / 个股资金流向排行；个股价格与涨跌幅为 iFinD 不复权收盘值_');
+  L.push('_来源：同花顺 App 资金流向口径（同花顺数据中心行业/个股资金流向排行 + 同花顺官方个股资金流）；个股价格与涨跌幅为收盘核对值_');
   L.push('');
   FLOW.sectors.forEach(function (sec, i) {
-    L.push('**TOP ' + (i + 1) + ' · ' + sec.name + '（净额 +' + n(sec.net, 2) + ' 亿 · 板块涨跌幅 ' + p(sec.chg) + '）**');
+    L.push('**TOP ' + (i + 1) + ' · ' + sec.name + '（主力净流入 +' + n(sec.net, 2) + ' 亿 · 板块涨跌幅 ' + p(sec.chg) + '）**');
     L.push('');
-    L.push('| 个股 | 代码 | 收盘 | 涨跌幅 | 资金净额(亿) |');
+    L.push('| 个股 | 代码 | 收盘 | 涨跌幅 | 主力净流入(亿) |');
     L.push('|---|---|---:|---:|---:|');
     (sec.stocks || []).forEach(function (st) {
       L.push('| ' + st.name + ' | ' + st.code + ' | ' + n(st.price, 2) + ' | ' + p(st.chg) + ' | ' + (st.net >= 0 ? '+' : '') + n(st.net, 2) + ' |');
@@ -291,7 +291,7 @@ function colSpec(s) {
     ['股息率', st => metricTxt(st, 'div', 3, 'above')], flow, turn, ma
   ]);
 }
-L.push('## 五、分层选股（按周期定制复盘列 · 现价与均线均为 iFinD 收盘核对值）');
+L.push('## 五、分层选股（按周期定制复盘列 · 现价与均线均为同花顺口径收盘核对值）');
 L.push('');
 (D.screens || []).forEach(function (s) {
   const d = diffOf(s);
@@ -328,7 +328,7 @@ L.push('');
 L.push('');
 L.push('---');
 L.push('');
-L.push('_数据来源：同花顺 iFinD 查询结果 · 热度排名取自同花顺官方人气榜（收盘后当日排名，第1名即第1名）· 集合竞价强弱、龙虎榜与资金净流入由 iFinD 数据生成 · 仅供复盘参考，不构成投资建议_');
+L.push('_数据来源：同花顺 App 口径（同花顺盘面 / 官方日线 / 资金流向 / 人气榜）· 热度排名取自同花顺官方人气榜（收盘后当日排名，第1名即第1名）· 仅供复盘参考，不构成投资建议_');
 
 const md = L.join('\n');
 const mdName = '复盘快照_' + date + '.md';
