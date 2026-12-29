@@ -101,12 +101,17 @@ ck('分层选股资金流入每日更新', F.stockFlowDate === D.meta.tradeDate 
 ck('大盘概览为同花顺 App 盘面口径', /同花顺 App 盘面口径/.test((D.overview || {}).breadth || ''), (D.overview || {}).breadth);
 ck('大盘复盘注明同花顺 App 口径', /同花顺 App 口径/.test((D.marketReview || {}).sourceNote || ''), (D.marketReview || {}).sourceNote);
 ck('ETF 采用东方财富主力净额', Object.keys(F.etfFlow || {}).length >= 3 && /东方财富/.test(F.etfFlowSource || ''), String(Object.keys(F.etfFlow || {}).length));
-ck('资金榜与 App 快照数值一致', (function(){
-  var snap = require('../data/appFlowSnapshot.json');
-  if (snap.date !== D.meta.tradeDate) return false;
-  var a = snap.sectors, b = F.sectors || [];
-  return a.length === 5 && b.length === 5 && a.every(function(x,i){ return x.name === b[i].name && x.type === b[i].type && Math.abs(x.net - b[i].net) < 0.005; });
-})());
+// App 榜单快照是「用户按交易日核对」的校准数据，只在快照日期 == 当前交易日时才强制比对。
+// 历史快照（如 2026-12-24）不能阻塞后续交易日的自动更新，否则每天 AUDIT_FAIL → 不提交、不发邮件。
+var appSnap = require('../data/appFlowSnapshot.json');
+if (appSnap.date === D.meta.tradeDate) {
+  ck('资金榜与 App 快照数值一致', (function(){
+    var a = appSnap.sectors || [], b = F.sectors || [];
+    return a.length === 5 && b.length === 5 && a.every(function(x,i){ return x.name === b[i].name && x.type === b[i].type && Math.abs(x.net - b[i].net) < 0.005; });
+  })(), appSnap.date);
+} else {
+  console.log('NOTE 当日无 App 榜单核对快照（最近快照 ' + appSnap.date + '），跳过快照数值比对，按同源数据正常核对');
+}
 
 // 7. 复盘内容完整性
 ck('大盘复盘 metrics4/paragraphs5', (D.marketReview.metrics || []).length === 4 && (D.marketReview.paragraphs || []).length === 5);

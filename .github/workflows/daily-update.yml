@@ -66,6 +66,16 @@ jobs:
           SITE_URL: ${{ secrets.SITE_URL }}
         run: python tools/cloud_mail.py
 
+      - name: 失败告警邮件（采集或核对失败时立即通知）
+        if: failure()
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+        run: python tools/cloud_mail.py --alert
+
       - name: 上传运行日志
         if: always()
         uses: actions/upload-artifact@v4

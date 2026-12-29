@@ -18,6 +18,8 @@ from email.utils import formataddr
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CST = timezone(timedelta(hours=8))
+# --alert：工作流任一前置步骤失败时发送告警邮件，避免自动更新静默失败无人察觉
+ALERT = '--alert' in sys.argv
 
 
 def main():
@@ -32,11 +34,21 @@ def main():
 
     date = datetime.now(CST).strftime('%Y-%m-%d')
     body_file = os.path.join(BASE, 'snapshots', 'mail_%s.md' % date)
-    if not os.path.exists(body_file):
+    if ALERT:
+        repo = os.environ.get('GITHUB_REPOSITORY', '').strip()
+        rid = os.environ.get('GITHUB_RUN_ID', '').strip()
+        url = ('https://github.com/%s/actions/runs/%s' % (repo, rid)
+               if repo and rid else '见 GitHub Actions 运行记录')
+        body = ('每日选股复盘自动更新失败：本次运行未完成提交与摘要推送，线上看板保持上一次更新结果。\n\n'
+                '时间：%s（北京时间）\n运行记录：%s\n\n'
+                '请查看该次运行日志中的 [FAIL] 项或 cloud-run-log 产物定位原因。'
+                % (datetime.now(CST).strftime('%Y-%m-%d %H:%M'), url))
+    elif not os.path.exists(body_file):
         print('MAIL_SKIPPED: 未找到当日摘要 %s' % body_file)
         sys.exit(0)
-    with open(body_file, encoding='utf-8') as f:
-        body = f.read()
+    else:
+        with open(body_file, encoding='utf-8') as f:
+            body = f.read()
     site = os.environ.get('SITE_URL', '').strip()
     fallback = 'https://ma-stock-review.app.workbuddy.host/?sharecode=IFWNWQWBZQ'
     repo = os.environ.get('GITHUB_REPOSITORY', '').strip()
@@ -58,7 +70,7 @@ def main():
         body = body.replace(old, '在线看板：' + site)
     elif '在线看板：' in body and 'https://' not in body.split('在线看板：')[-1][:40]:
         body = body.replace('在线看板：', '在线看板：' + site)
-    subject = '每日选股复盘 · %s 收盘数据已更新' % date
+    subject = ('[告警] 每日选股复盘 · 自动更新失败 %s' % date) if ALERT else ('每日选股复盘 · %s 收盘数据已更新' % date)
     msg = MIMEText(body, 'plain', 'utf-8')
     msg['Subject'] = subject
     msg['From'] = formataddr(('每日选股复盘', user))
